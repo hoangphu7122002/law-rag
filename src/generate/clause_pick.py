@@ -35,13 +35,13 @@ def numbered_units(passages: list[Passage]) -> list[tuple[int | None, int | None
         heading = ""
         if body and HEAD.match(body[0]):
             heading, body = body[0], body[1:]
-        dieu = int(re.match(r"Điều\s+(\d+)", heading).group(1)) if heading else None
+        article = int(re.match(r"Điều\s+(\d+)", heading).group(1)) if heading else None
         for u in khoan_units("\n".join(body)):
             unit = "\n".join(x for x in (title, heading, u.strip()) if x)
             if unit not in seen:
                 seen.add(unit)
                 m = NUM.search(u)
-                out.append((dieu, int(m.group(1)) if m else None, unit, u.strip(), p.doc))
+                out.append((article, int(m.group(1)) if m else None, unit, u.strip(), p.doc))
     return out
 
 
