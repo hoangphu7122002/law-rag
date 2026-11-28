@@ -162,3 +162,11 @@ Source passage = the retrieved passage with the largest token overlap with the a
 | wrong Điều, same law | 11 | 4.2% | .648 |
 | wrong law, version twin of the gold passage | 9 | 3.4% | .808 |
 Reading: law-version duplicates are NOT the problem (3.4% of questions and their answers score .808: the twin text is as good as the gold). The biggest loss class is quoting a passage of ANOTHER law while the gold passage is in context (16%, .556). Not yet inspected case by case.
+
+## 2026-11-28 15:30–16:40 — khoản (clause) experiment, dev only
+Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with ONE khoản (doc title + Điều heading + khoản text) chosen by the reranker, only when its top score ≥ 3.205 (dev median → half the questions); A = drop the Điều, context = top-N khoản units. Code: generate/clause_pick.py, generate.hints / generate.contexts files, SFTData --hint-threshold / --clause-context, train/retrieval/clause_rerank_data.py.
+- Clause choice on dev (132 questions whose reference khoản is in the top-5): zero-shot reranker top-1 53% (55% with Điều heading in the unit), confident half 73%; model's own choice dpo_a2 41%, dpo_Vp_A2 61%.
+- B, no retraining, dpo_a2 (dev .6637): oracle khoản +.006 [−.002,+.015], rr1g +.004, rr3g +.004, rr1 +.001, rr3 .000, rr1g25 −.002 → the trained model ignores the hint.
+- B on the RAW Qwen3.5-2B: no shots (.3991) oracle +.013 [+.006,+.020], rr1g +.012 [+.003,+.022], rr3 +.005; 2 shots (.4426) oracle +.025 [+.015,+.035], rr1g +.032 [+.020,+.044]; with Điều heading in the hint: oracle .4645, rr1g .4663. → the raw model uses the hint; training on Điều-only prompts removes it.
+- SFT test (running): q35_v3h = v3b data + B hints (671/1688 rows hinted; prompts identical to v3b otherwise) vs q35_v3b_r = v3b retrained, same seed; evals with and without hints queued.
+- khoản reranker FT (crr_s0: 490 train groups, explicit labels, gold doc resolves same-Điều twins): dev MRR@10 .647 → .813 (71 groups; checkpoint picked on these, so optimistic). crr_s0.7 (+781 silver groups by LCS coverage ≥ .7) training.
