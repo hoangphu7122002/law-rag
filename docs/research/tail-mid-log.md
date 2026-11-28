@@ -187,3 +187,13 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Training with hints (v3h) does not beat SFT without hints (v3b_r); the hint at inference is enough.
 - Option A (khoản-only context) hurts: dropped.
 - FT reranker (crr_s0) hint is the strongest lead. Queued: v3b_r + hints_v4 (GPU0), dpo_a2 + hints_v4 (GPU1).
+
+### 17:51 — FT-reranker hint (hints_v4) on trained models (dev n=300, paired)
+
+| run | ROUGE-L | vs |
+|---|---|---|
+| dpo_a2 + hints_v4 (3ba87db3) | .6662 | dpo_a2 (8a44be36, .6637): +.002 [−.009, +.014] n.s.; rr1g base-reranker hint (c3a1cd19, .6682): −.002 n.s. |
+| v3b_r + hints_v4 (843c1eb6) | .6378 | v3b_r plain (124d78ce, .6290): +.009 [−.004, +.022] n.s.; hints_v3 (1e726872, .6399): −.002 n.s. |
+
+- The FT reranker raises the raw model's hint gain (+.034) but trained models gain nothing from it: SFT already learned to find the khoản inside the full Điều.
+- Summary of the khoản experiment: no recipe beats dpo_a2 significantly. A dropped, v3h dropped, v3a not run. No DPO chain overnight.
