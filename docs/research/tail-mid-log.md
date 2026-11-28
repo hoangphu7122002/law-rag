@@ -170,3 +170,6 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - B on the RAW Qwen3.5-2B: no shots (.3991) oracle +.013 [+.006,+.020], rr1g +.012 [+.003,+.022], rr3 +.005; 2 shots (.4426) oracle +.025 [+.015,+.035], rr1g +.032 [+.020,+.044]; with Điều heading in the hint: oracle .4645, rr1g .4663. → the raw model uses the hint; training on Điều-only prompts removes it.
 - SFT test (running): q35_v3h = v3b data + B hints (671/1688 rows hinted; prompts identical to v3b otherwise) vs q35_v3b_r = v3b retrained, same seed; evals with and without hints queued.
 - khoản reranker FT (crr_s0: 490 train groups, explicit labels, gold doc resolves same-Điều twins): dev MRR@10 .647 → .813 (71 groups; checkpoint picked on these, so optimistic). crr_s0.7 (+781 silver groups by LCS coverage ≥ .7) training.
+- 17:20 khoản reranker top-1 on dev (125 groups, explicit labels): base 48.8% (confident half 64.5%) → crr_s0 68.8% (82.3%). crr_s0.7 (silver) MRR@10 .784 < crr_s0 .813 → keep crr_s0. crr_s0 dev hint threshold (median) −2.406.
+- q35_v3b_r (v3b retrained, no hints in training) dev: plain .6290; + base-reranker rr1g hints .6399, +.011 [+.000,+.022] (p .024) — an SFT-only model does use the hint (dpo_a2 did not: +.004 n.s.).
+- Option A on the raw model (2 shots, .4426): khoản-only context N=10 .4304, −.012 [−.027,+.002]; N=20 running.
