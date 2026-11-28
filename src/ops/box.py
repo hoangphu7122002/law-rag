@@ -6,6 +6,7 @@
 Shared-box rules: only `box.root` and tmux sessions named `lawrag-*` are ever created or killed;
 a GPU with less than `min_free_mib` free is refused.
 """
+import hashlib
 import re
 import shlex
 import time
@@ -153,8 +154,9 @@ class RemoteBox:
             name, cmd = args[0], " ".join(args[1:])
             return f"{PREFIX}run-{name}", f"{prefix}bash -c {shlex.quote(cmd)} 2>&1 | tee {RUNS}/logs/{name}.log"
         sets = [a.split("=", 1)[1] for a in args if "=" in a and "base_url" not in a]  # e.g. split=test -> -test
-        if sets:
-            name += "-" + "-".join(re.sub(r"[^\w.]+", "_", v) for v in sets)[:40]
+        if sets:   # no '.' (tmux renames it to '_' and the queue then loses the session); a hash keeps late overrides apart
+            joined = "-".join(sets)
+            name += "-" + re.sub(r"\W+", "_", joined)[:40] + "-" + hashlib.sha1(joined.encode()).hexdigest()[:6]
         argv = " ".join(shlex.quote(a) for a in args)
         job = f"{prefix}uv run python -m cli run {shlex.quote(exp)} {argv} 2>&1 | tee {RUNS}/logs/{name}.log"
         return f"{PREFIX}run-{name}-g{gpu}", job   # per-GPU suffix: same-named runs on both GPUs no longer collide

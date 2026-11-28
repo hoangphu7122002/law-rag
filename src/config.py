@@ -94,6 +94,8 @@ class Generate(Strict):
     check: list[str] = []          # optional answer gate (generate/check.py): failing candidates are dropped before the MBR pick; [] = off
     mbr: list[float] = []          # sample temperatures; non-empty -> MBR pick by ROUGE-L among the samples
 
+    contexts: str = ""             # context file (jsonl {question, passages: [text]}): replaces the retrieved passages of those questions, e.g. khoản-only context ("" = off)
+    hints: str = ""                # clause hint file (jsonl {question, hint}); the hint goes between context and question ("" = off)
     shots: int = 0                 # few-shot: nearest decontaminated train Q/A pairs prepended to the user turn (generate/shots.py)
 
     agent: bool = False            # ReAct loop with tools (generate/react.py) instead of one call
@@ -177,7 +179,7 @@ class Config(Strict):
         return _hash(self.index_key(), self.embed, self.retrieve.model_dump(exclude={"oracle"}), self.rerank, self.split, self.limit)
 
     def run_key(self) -> str:
-        new = {"top_p", "top_k", "min_p", "presence_penalty", "repetition_penalty", "thinking", "think_tokens", "mbr", "check", "teacher", "shots", "agent", "max_turns", "agent_initial_k", "agent_tools", "tool_prompt", "agent_seed", "min_tool_calls", "tools_url", "search_with_question", "web", "agent_profile"}
+        new = {"top_p", "top_k", "min_p", "presence_penalty", "repetition_penalty", "thinking", "think_tokens", "mbr", "check", "teacher", "shots", "hints", "contexts", "agent", "max_turns", "agent_initial_k", "agent_tools", "tool_prompt", "agent_seed", "min_tool_calls", "tools_url", "search_with_question", "web", "agent_profile"}
         g = self.generate.model_dump(exclude={k for k in new if getattr(self.generate, k) == Generate.model_fields[k].default} | {"tools_url"})
         return _hash(self.retrieval_key(), g, *(["oracle"] if self.retrieve.oracle else []))  # unset new fields left out: old run keys unchanged
 

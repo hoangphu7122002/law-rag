@@ -25,6 +25,7 @@ class Generator:
         self.cfg, self.backend = cfg, backend
         self.prompt = Prompt.load(cfg.prompt)
         self._llm = self._completer = self._tokenizer = self._shots = None
+        self._hints = self._contexts = None
 
     @property
     def llm(self):
@@ -76,6 +77,31 @@ class Generator:
             self._shots = ShotStore()
         return self._shots.pick(question, self.cfg.shots)
 
+    def hint(self, question: str) -> str:
+        if not self.cfg.hints:
+            return ""
+        if self._hints is None:
+            import json
+
+            with open(self.cfg.hints, encoding="utf-8") as f:
+                self._hints = {r["question"]: r["hint"] for r in map(json.loads, f)}
+        return self._hints.get(question, "")
+
+    def context(self, question: str, passages: list[Passage]) -> list[Passage]:
+        """The retrieved passages, or the question's replacement context from the `contexts` file."""
+        if not self.cfg.contexts:
+            return passages
+        if self._contexts is None:
+            import json
+
+            with open(self.cfg.contexts, encoding="utf-8") as f:
+                self._contexts = {r["question"]: r["passages"] for r in map(json.loads, f)}
+        texts = self._contexts.get(question)
+        return passages if texts is None else [Passage(f"c{i}", "", t) for i, t in enumerate(texts)]
+
+    def _messages(self, question: str, passages: list[Passage]) -> list[dict]:
+        return self.prompt.messages(question, self.context(question, passages), self.shots(question), self.hint(question))
+
     async def answer(self, question: str, passages: list[Passage]) -> str:
         if not self.cfg.mbr:
             return await self.sample(question, passages)
@@ -93,11 +119,11 @@ class Generator:
         if self.cfg.mode != "chat":
             text = (await self.llm.acomplete(self.prompt.completion(question, passages, self.shots(question)), **self.sampling(temperature))).text
         elif self.cfg.thinking:
-            text = await self._think(self.prompt.messages(question, passages, self.shots(question)), temperature)
+            text = await self._think(self._messages(question, passages), temperature)
         else:
             from llama_index.core.llms import ChatMessage
 
-            msgs = [ChatMessage(role=m["role"], content=m["content"]) for m in self.prompt.messages(question, passages, self.shots(question))]
+            msgs = [ChatMessage(role=m["role"], content=m["content"]) for m in self._messages(question, passages)]
             text = (await self.llm.achat(msgs, **self.sampling(temperature))).message.content or ""
         return self.clean(text)
 
@@ -105,7 +131,7 @@ class Generator:
         """Text deltas of one greedy chat call (the deployed path: no MBR, no thinking). Reasoning blocks are not expected here."""
         from llama_index.core.llms import ChatMessage
 
-        msgs = [ChatMessage(role=m["role"], content=m["content"]) for m in self.prompt.messages(question, passages, self.shots(question))]
+        msgs = [ChatMessage(role=m["role"], content=m["content"]) for m in self._messages(question, passages)]
         async for chunk in await self.llm.astream_chat(msgs, **self.sampling()):
             if chunk.delta:
                 yield chunk.delta
@@ -141,6 +167,31 @@ class Generator:
 
 class FakeGenerator(Generator):
     """No server: copies the top passage. Lets the whole pipeline run in tests and smoke runs."""
+
+    def hint(self, question: str) -> str:
+        if not self.cfg.hints:
+            return ""
+        if self._hints is None:
+            import json
+
+            with open(self.cfg.hints, encoding="utf-8") as f:
+                self._hints = {r["question"]: r["hint"] for r in map(json.loads, f)}
+        return self._hints.get(question, "")
+
+    def context(self, question: str, passages: list[Passage]) -> list[Passage]:
+        """The retrieved passages, or the question's replacement context from the `contexts` file."""
+        if not self.cfg.contexts:
+            return passages
+        if self._contexts is None:
+            import json
+
+            with open(self.cfg.contexts, encoding="utf-8") as f:
+                self._contexts = {r["question"]: r["passages"] for r in map(json.loads, f)}
+        texts = self._contexts.get(question)
+        return passages if texts is None else [Passage(f"c{i}", "", t) for i, t in enumerate(texts)]
+
+    def _messages(self, question: str, passages: list[Passage]) -> list[dict]:
+        return self.prompt.messages(question, self.context(question, passages), self.shots(question), self.hint(question))
 
     async def answer(self, question: str, passages: list[Passage]) -> str:
         return passages[0].text if passages else ""

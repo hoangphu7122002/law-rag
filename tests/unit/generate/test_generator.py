@@ -117,3 +117,47 @@ def test_stream_yields_text_deltas_of_a_chat_call():
         return [d async for d in g.stream("q?", [Passage(pid="1", doc="A", text="Điều 5. x", score=1.0)])]
 
     assert asyncio.run(run()) == ["Căn cứ ", "tại ", "Điều 5."]
+
+
+def test_hints_file_puts_the_question_hint_into_the_chat_prompt(tmp_path):
+    import json
+    from records import Passage
+
+    f = tmp_path / "hints.jsonl"
+    f.write_text(json.dumps({"question": "câu hỏi", "hint": "khoản 2 Điều 5"}, ensure_ascii=False) + "\n", encoding="utf-8")
+    g = gen(hints=str(f))
+    seen = []
+
+    class Fake:
+        async def achat(self, msgs, **kw):
+            seen.append(msgs[-1].content)
+            return SimpleNamespace(message=SimpleNamespace(content="đáp"))
+
+    g._llm = Fake()
+    ps = [Passage("p", "d", "Điều 5. Nội dung", 1.0)]
+    asyncio.run(g.sample("câu hỏi", ps))
+    asyncio.run(g.sample("câu khác", ps))
+    assert "### Các khoản liên quan nhất :\nkhoản 2 Điều 5" in seen[0]
+    assert "Các khoản liên quan nhất" not in seen[1]
+
+
+def test_contexts_file_replaces_the_retrieved_passages_for_its_questions(tmp_path):
+    import json
+    from records import Passage
+
+    f = tmp_path / "ctx.jsonl"
+    f.write_text(json.dumps({"question": "câu hỏi", "passages": ["Luật A\nĐiều 5. X\n2. khoản hai"]}, ensure_ascii=False) + "\n", encoding="utf-8")
+    g = gen(contexts=str(f))
+    seen = []
+
+    class Fake:
+        async def achat(self, msgs, **kw):
+            seen.append(msgs[-1].content)
+            return SimpleNamespace(message=SimpleNamespace(content="đáp"))
+
+    g._llm = Fake()
+    ps = [Passage("p", "d", "Điều 9. Nguyên điều", 1.0)]
+    asyncio.run(g.sample("câu hỏi", ps))
+    asyncio.run(g.sample("câu khác", ps))
+    assert "2. khoản hai" in seen[0] and "Nguyên điều" not in seen[0]
+    assert "Nguyên điều" in seen[1]

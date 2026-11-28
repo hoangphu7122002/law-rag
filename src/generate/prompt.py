@@ -46,8 +46,11 @@ class Prompt:
             return "\n\n".join(f"[{i}] ({p.doc})\n{p.text}" for i, p in enumerate(passages, 1))
         return "\n".join(p.text for p in passages)
 
-    def messages(self, question: str, passages: list[Passage], shots: list[tuple[str, str]] | None = None) -> list[dict]:
+    def messages(self, question: str, passages: list[Passage], shots: list[tuple[str, str]] | None = None,
+                 hint: str = "") -> list[dict]:
         user = self.user.format(context=self.context(passages), question=question)
+        if hint:    # clause hint: the khoản judged most relevant, between the context and the question
+            user = user.replace("### Câu hỏi :", f"### Các khoản liên quan nhất :\n{hint}\n\n### Câu hỏi :", 1)
         if shots:   # few-shot: nearest train question/answer pairs (generate/shots.py), no context, before the task
             user = "Ví dụ câu hỏi và cách trả lời tương tự:\n" + "\n\n".join(
                 f"### Câu hỏi : {q}\n### Trả lời : {a}" for q, a in shots) + "\n\n" + user

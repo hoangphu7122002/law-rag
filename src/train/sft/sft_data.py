@@ -33,7 +33,8 @@ class SFTData:
                  k_range: tuple[int, int] | None = None, oracle: float = 0.0, shots: tuple[int, ...] = (0,),
                  refuse: float = 0.0, seed: int = 20261031,
                  shuffle: float = 0.0, all_gold: bool = False, drop_gold_p: float = 0.0,
-                 guarantee: bool = False, extra: str = "", teacher: str = "", max_tokens: int = 0, limit: int = 0, full_gold_articles: bool = False):
+                 guarantee: bool = False, extra: str = "", teacher: str = "", max_tokens: int = 0, limit: int = 0, full_gold_articles: bool = False,
+                 hint=None):
         """k_range=(5, 10): each row gets the reranked top-k with k drawn per row (the model sees varied context sizes).
         oracle=p: when the gold Điều is missing from that top-k, with probability p a gold passage (found in the dense
         top-`candidates`) replaces a random slot below the first (RAFT); the rest stay as retrieved (= the test case)."""
@@ -50,7 +51,17 @@ class SFTData:
         self.max_tokens = max_tokens   # rows longer than this (prompt + answer) lose non-gold passages from the tail; the trainer's max_length must be >= this
         if guarantee and drop_gold_p:
             raise ValueError("guarantee and drop_gold are contradictory")
+        self.hint = hint   # generate.clause_pick.ClausePick: each row's prompt gets the clause hint of its OWN context (as at inference)
+        self._hints: dict = {}
         self.out = OUT / name
+
+    def hint_for(self, question: str, ctx: list) -> str:
+        if self.hint is None:
+            return ""
+        key = (question, tuple(p.pid for p in ctx))
+        if key not in self._hints:
+            self._hints[key] = self.hint.hint(question, ctx)
+        return self._hints[key]
 
     def build(self) -> Path:
         from transformers import AutoTokenizer
@@ -73,7 +84,8 @@ class SFTData:
             report["val"] = {k: vrep[k] for k in ("in", "kept", "dropped")}
         report |= {"splits": list(self.splits), "model": self.cfg.generate.model, "prompt": self.cfg.generate.prompt,
                    "retrieval_key": self.cfg.retrieval_key(), "k": self.cfg.retrieve.k, "k_range": self.k_range,
-                   "guarantee": self.guarantee, "full_gold": self.full_gold, "max_tokens": self.max_tokens, "extra": self.extra, "teacher": self.teacher, "oracle": self.oracle, "shots": self.shots, "refuse": self.refuse, "shuffle": self.shuffle, "all_gold": self.all_gold, "drop_gold": self.drop_gold_p, "gold_in_context": self.stats}
+                   "guarantee": self.guarantee, "full_gold": self.full_gold, "max_tokens": self.max_tokens, "extra": self.extra, "teacher": self.teacher, "oracle": self.oracle, "shots": self.shots, "refuse": self.refuse, "shuffle": self.shuffle, "all_gold": self.all_gold, "drop_gold": self.drop_gold_p, "gold_in_context": self.stats,
+                   "hint_threshold": getattr(self.hint, "threshold", None), "hinted_rows": sum(bool(h) for h in self._hints.values())}
         Decontam.save(report, self.out / "report.json")
         print(f"sft data: {len(kept)} train rows, {report.get('val', {}).get('kept', 0)} val rows -> {self.out}")
         return self.out
@@ -112,7 +124,7 @@ class SFTData:
 
         def render(q, ctx, answer, avoid=frozenset()):
             shots = store.pick(q.text, self.rng.choice(self.shots), avoid) if store else []
-            text = tok.apply_chat_template(self.prompt.messages(q.text, ctx, shots), tokenize=False,
+            text = tok.apply_chat_template(self.prompt.messages(q.text, ctx, shots, self.hint_for(q.text, ctx)), tokenize=False,
                                            add_generation_prompt=True, enable_thinking=False)
             return {"qid": q.qid, "prompt": text, "completion": answer.strip() + "<|im_end|>"}
 

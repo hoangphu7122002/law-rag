@@ -15,6 +15,14 @@ import json
 from pathlib import Path
 
 
+def _clause_pick(threshold):
+    if threshold is None:
+        return None
+    from generate.clause_pick import ClausePick
+
+    return ClausePick(threshold=threshold)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="cli")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -49,6 +57,7 @@ def main() -> None:
     d.add_argument("--teacher", default="", help="jsonl {qid, answer}: verified teacher answers as a second row per train question")
     d.add_argument("--all-gold", action="store_true", help="with --oracle: inject EVERY missing gold article, not just one")
     d.add_argument("--drop-gold", type=float, default=0.0, help="p of replacing the gold passages of a train row by non-gold ones (retrieval miss, reference kept)")
+    d.add_argument("--hint-threshold", type=float, default=None, help="clause hint (generate/clause_pick.py) in every prompt whose reranker top score reaches this; unset = no hint")
     d.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     es = sub.add_parser("export-shots", help="few-shot pool (decontaminated train) -> JSON, so the QA container needs no dataset")
     es.add_argument("--out", default="data/serve/shots.json")
@@ -122,7 +131,8 @@ def main() -> None:
         SFTData(load(args.exp, args.set), args.name, tuple(args.splits.split(",")), kr, args.oracle,
                 shots=tuple(int(x) for x in args.shots.split(",")), refuse=args.refuse,
                 shuffle=args.shuffle, all_gold=args.all_gold, drop_gold_p=args.drop_gold,
-                guarantee=args.guarantee, extra=args.extra, teacher=args.teacher, max_tokens=args.max_tokens, limit=args.limit, full_gold_articles=args.full_gold).build()
+                guarantee=args.guarantee, extra=args.extra, teacher=args.teacher, max_tokens=args.max_tokens, limit=args.limit, full_gold_articles=args.full_gold,
+                hint=_clause_pick(args.hint_threshold)).build()
     elif args.cmd == "export-shots":
         from generate.shots import ShotStore
 
