@@ -197,3 +197,10 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 
 - The FT reranker raises the raw model's hint gain (+.034) but trained models gain nothing from it: SFT already learned to find the khoản inside the full Điều.
 - Summary of the khoản experiment: no recipe beats dpo_a2 significantly. A dropped, v3h dropped, v3a not run. No DPO chain overnight.
+
+### 21:53 — option A retry with FT reranker (user asked)
+
+- Raw A failing (n10 −.012, n20 −.019) may just be format shock; train on it before dropping.
+- Contexts hints_v4/ctx_n{3,5,10}: top-N khoản units of the top-10 Điều, ranked by crr_s0 (new `sft-data --clause-model`).
+- GPU0: SFT q35_v3a (v3b recipe, `--clause-context 10 --clause-model data/models/crr_s0`) → eval dev with ctx_n10, ctx_n5.
+- GPU1: raw Qwen3.5-2B with ctx_n3 / n5 / n10 (baseline a8bdce48 .4426).
