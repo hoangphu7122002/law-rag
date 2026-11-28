@@ -173,3 +173,17 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - 17:20 khoản reranker top-1 on dev (125 groups, explicit labels): base 48.8% (confident half 64.5%) → crr_s0 68.8% (82.3%). crr_s0.7 (silver) MRR@10 .784 < crr_s0 .813 → keep crr_s0. crr_s0 dev hint threshold (median) −2.406.
 - q35_v3b_r (v3b retrained, no hints in training) dev: plain .6290; + base-reranker rr1g hints .6399, +.011 [+.000,+.022] (p .024) — an SFT-only model does use the hint (dpo_a2 did not: +.004 n.s.).
 - Option A on the raw model (2 shots, .4426): khoản-only context N=10 .4304, −.012 [−.027,+.002]; N=20 running.
+
+### 17:38 — khoản experiment, bootstrap (dev n=300, paired, diff = second − first)
+
+| comparison | ROUGE-L | diff [95% CI] |
+|---|---|---|
+| v3h+hint (e7d722f3) vs v3b_r+hint (1e726872) | .6298 vs .6399 | v3b_r +.010 [−.004, +.025] n.s. |
+| v3h plain (3bf2fa09) vs v3b_r plain (124d78ce) | .6201 vs .6290 | v3b_r +.009 [−.005, +.024] n.s. |
+| raw + FT-reranker hint hints_v4 (365b7153) vs raw (a8bdce48) | .4762 vs .4426 | hint +.034 [+.021, +.046] sig |
+| raw + hints_v4 vs raw + base-reranker hint v2 (dae40496) | .4762 vs .4663 | v4 +.010 [+.000, +.020] borderline |
+| option A ctx_n20 (a7d5dfc4) vs raw (a8bdce48) | .4232 vs .4426 | A −.019 [−.035, −.005] sig worse |
+
+- Training with hints (v3h) does not beat SFT without hints (v3b_r); the hint at inference is enough.
+- Option A (khoản-only context) hurts: dropped.
+- FT reranker (crr_s0) hint is the strongest lead. Queued: v3b_r + hints_v4 (GPU0), dpo_a2 + hints_v4 (GPU1).
