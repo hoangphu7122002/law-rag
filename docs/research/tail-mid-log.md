@@ -214,3 +214,13 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 | n10 (39a736bd) | .4135 | −.029 [−.045, −.014] |
 
 - A on the raw model still loses at every N, even with the better reranker; n5 least bad. v3a SFT training (63/318 steps at 22:06, ETA ~22:55).
+
+### 22:51 — SFT v3a (khoản-only context, crr_s0, N=10) vs v3b_r plain (124d78ce .6290)
+
+| eval ctx | ROUGE-L | diff [95% CI] |
+|---|---|---|
+| n10 (2c0a09af) | .5894 | −.040 [−.063, −.016] |
+| n5 (0187af3b) | .5762 | −.053 [−.078, −.027] |
+
+- Option A loses after training too: cutting the Điều into khoản removes text the answer quotes (neighbouring khoản, điểm lists) and the reranker's top-N misses the gold khoản often enough. A closed.
+- Khoản experiment closed: no variant beats dpo_a2 (.6637).
