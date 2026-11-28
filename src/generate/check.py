@@ -7,12 +7,12 @@ import re
 
 from records import Passage
 
-DIEU = re.compile(r"Điều\s+(\d+[a-zđ]?)", re.I)
+ARTICLE = re.compile(r"Điều\s+(\d+[a-zđ]?)", re.I)
 
 
 def grounded_citation(answer: str, passages: list[Passage]) -> bool:
     ctx = " ".join(p.text for p in passages)
-    return all(re.search(rf"Điều\s+{re.escape(n)}\b", ctx, re.I) for n in set(DIEU.findall(answer)))
+    return all(re.search(rf"Điều\s+{re.escape(n)}\b", ctx, re.I) for n in set(ARTICLE.findall(answer)))
 
 
 CHECKS = {"grounded_citation": grounded_citation}

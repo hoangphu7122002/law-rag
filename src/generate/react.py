@@ -23,7 +23,7 @@ import zlib
 
 from config import Backend, Generate
 from corpus.keys import law_key, stem_key
-from generate.check import DIEU, Gate
+from generate.check import ARTICLE, Gate
 from generate.generator import Generator
 from records import Passage
 
@@ -138,7 +138,7 @@ class LawTools:
     def related(self, law: str, hops: int) -> list[dict] | None:
         return self.kg.related(law_key(str(law)), hops)
 
-    def article(self, law: str, dieu: int) -> str:
+    def article(self, law: str, article: int) -> str:
         with self._lock:
             if self._articles is None:
                 self._ensure_built()
@@ -148,7 +148,7 @@ class LawTools:
                     if m:
                         idx.setdefault((stem_key(n.metadata.get("doc", "")), m.group(1)), []).append(n.get_content())
                 self._articles = idx
-        parts = self._articles.get((law_key(str(law)), str(dieu)))
+        parts = self._articles.get((law_key(str(law)), str(article)))
         return "\n".join(parts) if parts else ""
 
 
@@ -210,7 +210,7 @@ class ReactGenerator(Generator):
                     continue
                 if gate.names and not repaired and not gate.passes(text, context) and turn < self.cfg.max_turns - 1:
                     repaired = True   # optional gate: one nudge, then the next answer is final
-                    bad = sorted({n for n in DIEU.findall(text) if not Gate(["grounded_citation"]).passes(f"Điều {n}", context)})
+                    bad = sorted({n for n in ARTICLE.findall(text) if not Gate(["grounded_citation"]).passes(f"Điều {n}", context)})
                     msgs += [{"role": "assistant", "content": m.content or ""},
                              {"role": "user", "content": "Câu trả lời nhắc tới " + ", ".join(f"Điều {n}" for n in bad) + " nhưng điều đó không có trong ngữ cảnh hay kết quả "
                               "công cụ. Hãy kiểm tra bằng get_article hoặc trả lời lại chỉ dựa trên các điều luật đã có."}]

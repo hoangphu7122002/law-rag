@@ -18,29 +18,29 @@ STOP = frozenset("là của và các có được trong cho một những này t
 @dataclass(frozen=True)
 class Unit:
     doc: str
-    dieu: str
+    article: str
     khoan: str | None
     text: str
 
 
 def split_units(p: Passage) -> list[Unit]:
     """One unit per numbered khoản (with its a)/b) items) of each article in the passage; an article without numbered khoản is one unit with khoan None."""
-    units, dieu, khoan, buf = [], None, None, []
+    units, article, khoan, buf = [], None, None, []
 
     def flush():
-        if dieu is not None and buf:
-            units.append(Unit(p.doc, dieu, khoan, "\n".join(buf)))
+        if article is not None and buf:
+            units.append(Unit(p.doc, article, khoan, "\n".join(buf)))
 
     for line in p.text.split("\n"):
         h = HEADING.match(line)
         k = KHOAN.match(line)
         if h:
             flush()
-            dieu, khoan, buf = h.group(1), None, []
-        elif k and dieu is not None:
+            article, khoan, buf = h.group(1), None, []
+        elif k and article is not None:
             flush()
             khoan, buf = k.group(1), [line]
-        elif dieu is not None:
+        elif article is not None:
             buf.append(line)
     flush()
     return units
@@ -70,7 +70,7 @@ def clause_hint(question: str, passages: list[Passage], top: int = 2) -> str:
     scored.sort(key=lambda x: -x[0])
     seen, names = set(), []
     for _, u in scored:
-        name = f"khoản {u.khoan} Điều {u.dieu}" if u.khoan else f"Điều {u.dieu}"
+        name = f"khoản {u.khoan} Điều {u.article}" if u.khoan else f"Điều {u.article}"
         if name not in seen:
             seen.add(name)
             names.append(name)

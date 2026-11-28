@@ -10,14 +10,14 @@ import re
 import statistics as st
 from pathlib import Path
 
-from evaluate.faithfulness import dieu_numbers
+from evaluate.faithfulness import article_numbers
 from evaluate.metrics import rouge_l_score as R
 
 HEADING = re.compile(r"(?m)^\s*Điều\s+(\d+[a-zđ]?)\s*[.:]")
 
 
 def candidate_features(kind: str, rank: int, score: float, cand: str, model_answer: str, article: str | None) -> list[float]:
-    cited = {str(n) for n in dieu_numbers(model_answer)}
+    cited = {str(n) for n in article_numbers(model_answer)}
     return [1.0 if kind == "model" else 0.0, float(rank), float(score), R(cand, model_answer),
             1.0 if (kind == "model" or (article is not None and article in cited)) else 0.0,
             len(cand) / max(1, len(model_answer))]

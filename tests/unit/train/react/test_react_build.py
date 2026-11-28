@@ -60,11 +60,11 @@ def test_stats_counts_kept_coverage_and_tool_use():
     assert stats([], [])["share_with_tool"] == 0.0
 
 
-def test_gold_dieu_takes_the_article_number_of_each_gold_pair():
-    from train.react.react_build import gold_dieu
+def test_gold_article_takes_the_article_number_of_each_gold_pair():
+    from train.react.react_build import gold_article
 
-    assert gold_dieu({"50/2024/TT-NHNN#5", "01/2020/QH14#12a"}) == {"5", "12a"}
-    assert gold_dieu(None) == set()
+    assert gold_article({"50/2024/TT-NHNN#5", "01/2020/QH14#12a"}) == {"5", "12a"}
+    assert gold_article(None) == set()
 
 
 def gold_row(qid, tool_text, final="Câu trả lời dài dòng của mô hình gốc."):

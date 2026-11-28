@@ -4,7 +4,7 @@ from llama_index.core.node_parser import LangchainNodeParser, NodeParser
 from llama_index.core.schema import BaseNode, Document, TransformComponent
 
 from config import Chunk
-from corpus import DieuNodeParser, LawCleaner
+from corpus import ArticleNodeParser, LawCleaner
 from corpus.ingest import DocDedup
 
 
@@ -15,7 +15,7 @@ class Chunker:
 
     def parser(self) -> NodeParser:
         if self.cfg.kind == "dieu":
-            parser = DieuNodeParser(max_chars=self.cfg.size, overlap=self.cfg.overlap, split=self.cfg.split,
+            parser = ArticleNodeParser(max_chars=self.cfg.size, overlap=self.cfg.overlap, split=self.cfg.split,
                                     semantic_pct=self.cfg.semantic_pct)
             if self.cfg.split == "semantic":
                 if self.embed_fn is None:

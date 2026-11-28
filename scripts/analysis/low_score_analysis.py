@@ -10,7 +10,7 @@ import json
 import statistics as st
 from pathlib import Path
 
-from evaluate.faithfulness import dieu_numbers
+from evaluate.faithfulness import article_numbers
 
 
 def failure_stage(gold_pairs: set[str], passage_pairs: set[str], answer: str) -> str:
@@ -19,7 +19,7 @@ def failure_stage(gold_pairs: set[str], passage_pairs: set[str], answer: str) ->
     if not gold_pairs & passage_pairs:
         return "gold article not in the passages"
     gold_numbers = {int(p.rsplit("#", 1)[1]) for p in gold_pairs if p.rsplit("#", 1)[1].isdigit()}
-    return "retrieved and cited" if gold_numbers & dieu_numbers(answer) else "retrieved, not cited"
+    return "retrieved and cited" if gold_numbers & article_numbers(answer) else "retrieved, not cited"
 
 
 def summarize_stages(rows: list[tuple[str, float]], low: float = 0.4) -> dict:

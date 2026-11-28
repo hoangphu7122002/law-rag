@@ -75,7 +75,7 @@
   YAML + pydantic config with diff-only experiments; resumable `data/runs/<exp>__<hash>/` + `data/runs/results.tsv` ledger;
   retrieval cached apart from generation. ADR 0002; research in `docs/notes/05-model-choice/`, `06-codebase-design/`.
 - **Moved:** `config/experiments` → `configs/exp`, `scripts/vendors/modal/app.py` → `src/ops/modal_app.py`, `results/runs` → `data/runs`, `report`/`notebooks`/`GLOSSARY`/`CHANGELOG` → `docs/`,
-  `src/cli/data.py` → `corpus.DatasetBuilder`. New: `DieuNodeParser`, `IndexStore`, `RetrieverFactory`, `Retrieval`,
+  `src/cli/data.py` → `corpus.DatasetBuilder`. New: `ArticleNodeParser`, `IndexStore`, `RetrieverFactory`, `Retrieval`,
   `Prompt`, `Generator`, `RAGPipeline`, `Experiment`, `Evaluator`, `PairedBootstrap`, `Run`, `Ledger`, `RemoteBox`.
 - **Compute:** 2× L40S box (shared) reachable over Tailscale; `src/ops/box.py` (`RemoteBox`, `make box`) drives it (only `law_rag/` and `lawrag-*` tmux).
 - **Model choice (verified param counts):** answer LLM candidates Qwen2.5-3B-Instruct 3.09B (default),
@@ -152,7 +152,7 @@
 
 - **Decision:** the lecturer allows external data → course + vbpl is the main setting (course-only kept as ablation).
 - **Layout:** `corpus/sources/` (CorpusReader, VbplImporter, ExtraData) · `corpus/ingest/` (LlamaIndex transforms:
-  LawCleaner, DieuNodeParser, patterns).
+  LawCleaner, ArticleNodeParser, patterns).
 - **Added:** `LawCleaner(TransformComponent)`, enabled by `chunk.clean: true`; `index.Chunker` now runs a LlamaIndex
   `IngestionPipeline([LawCleaner?, parser])`. Removes: header (issuer, quốc hiệu, motto, Số, date), "Nơi nhận" +
   signature blocks (attached rules / appendices after them kept), blank-form lines, Word hard wraps, the course tail
@@ -163,7 +163,7 @@
   `{title}\n{content}`); retrieval / rerank read `get_content(MetadataMode.LLM / EMBED)`. Old indexes unchanged
   (all their metadata is hidden); `index_key` ignores `clean` when false, so B0 / A1 caches still hit.
 - **Measured:** course corpus 329M → 255M chars (77 %), 0 empty docs, title for 16,439/16,439; vbpl 429M → 414M.
-- **Fixed:** `DieuNodeParser.unwrap` joined whole vbpl files into one line (no blank lines) → only unwraps Word exports.
+- **Fixed:** `ArticleNodeParser.unwrap` joined whole vbpl files into one line (no blank lines) → only unwraps Word exports.
 - **Experiments:** `A2a_clean` (clean, recursive), `A2b_dieu` (clean, per Điều), `A2c_vbpl` (+ vbpl), all A1 stack, dev.
 - **Results (dev 300, vs A1 .6623/.2281/.2153/.1344/.1670, law_hit .013):** A2a .6657/.2286/.2275/.1455/.1695 (.013);
   A2b .6655/.2278/.2242/.1411/.1714 (.017); **A2c .7935/.4665/.5074/.3745/.4148, law_hit .590**. Cleaning alone
@@ -221,7 +221,7 @@
   → the gold Điều is in the top 5 ~90 % of the time on M2; the answer step (A3) now limits the score more than
   retrieval. M0 retrieval is near zero: the course corpus lacks most cited documents.
 - **Corpus (LlamaIndex transforms):** `corpus/ingest/dedup.py` `DocDedup` (exact text hash + same-number 5-gram
-  Jaccard >= 0.6; first source wins), `chunk.dedup` flag (old index keys unchanged); `DieuNodeParser` adds node
+  Jaccard >= 0.6; first source wins), `chunk.dedup` flag (old index keys unchanged); `ArticleNodeParser` adds node
   metadata article / heading / chapter (hidden from embed + LLM text); luatvietnam body no longer ends in a
   `<div class="` fragment (160 web docs after rebuild, 6 wrong-number stale files removed). A2e = A2d + these.
 - **A2e (M2 + DocDedup, 186 docs dropped: 138 exact, 48 near → 724,215 nodes):** dev .8026/.4721/.5325/.3916/.4229,
@@ -438,12 +438,12 @@ Test split (200 questions, 0 errors, 0 empty), retrieval as in the dev runs (den
 - Failure analysis (dev300 mean .664): high (>=.8) 34 % mean .91, middle 48 % mean .63 (54 % of the loss), tail 17 % mean .28 (37 %); P/R of LCS equal, median length 292 vs 294. Oracle ceilings: model answer vs perfect gold quotation +.059; vs {answer, 5 quotes} +.051; tail alone .28 -> .42.
 - Null / negative (dev): truncation +.0006, tone-mark style -.0017, whole-article quote -.085, newer-law preference refuted (5 newer / 9 older), rank-1 quote .534, MBR over {answer, quotes} .557, learned selector CV .644 (oracle .715), cite-weight DPO .4/.6 = .6551/.6458 vs .6543.
 - Learning curve (SFT v3b recipe, 2 seeds per size): 25 % .584/.586, 50 % .601/.605, 100 % .6325/.603/.6134 (3 seeds, sd .015): ~+.016 per doubling.
-- Chunking Stage 1 (retrieval only, store frozen): khoan2000 +.004, sent1000 -.004, khoan1000 -.015, rec1000 -.023 (dev Dieu@5 vs control .9053; test similar); semantic 1000 produced 1.88 M chunks and was OOM-killed at 46 GB after 3.7 h. None passed the gate.
+- Chunking Stage 1 (retrieval only, store frozen): khoan2000 +.004, sent1000 -.004, khoan1000 -.015, rec1000 -.023 (dev Article@5 vs control .9053; test similar); semantic 1000 produced 1.88 M chunks and was OOM-killed at 46 GB after 3.7 h. None passed the gate.
 - DPO replication from SFT seed 555 (.6134): round 1 .6399 (+.027), round 2 .6339 (-.006): the first-round gain replicates, the second-round gain does not. The reported chain starts from the best of 3 SFT seeds.
 - Ops: RAM cap per run 46 GB (1M-chunk index builds were OOM-killed at 32), own systemd unit per run (transient-scope clash lost a run start), GPU watchdog in the monitors.
 
 ## Step 37 — LLM re-ranking and passage-order sensitivity (2026-11-22)
-- Exploratory upper bound (dev only sent to Mistral): GLM-5.3 (low) / DeepSeek-V4 re-rank the top-10 articles: Dieu@1 +.14 / +.10 over the fine-tuned reranker (CI excludes 0), Dieu@5 unchanged.
+- Exploratory upper bound (dev only sent to Mistral): GLM-5.3 (low) / DeepSeek-V4 re-rank the top-10 articles: Article@1 +.14 / +.10 over the fine-tuned reranker (CI excludes 0), Article@5 unchanged.
 - Generation (dpo_a2, dev300 greedy, 2 shots) with the LLM order: GLM .6654, DeepSeek .6637 vs baseline .6637 -> no gain.
 - Order sensitivity: reversed .6150 (-.049), shuffled .6459 (-.018). Model reads order, but a better order adds nothing.
 - Open: SFT with shuffled order / all gold articles injected / absent rate; needs 3 seeds per config (SFT sd .015).

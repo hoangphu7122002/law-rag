@@ -1,4 +1,4 @@
-"""How much does a wrong cited Dieu cost? Splits rows by whether the prediction cites the same "Điều N" as the reference.
+"""How much does a wrong cited Article cost? Splits rows by whether the prediction cites the same "Điều N" as the reference.
 
     PYTHONPATH=src python scripts/analysis/cite_stats.py <run_dir> [<run_dir> ...]     (box: needs data/runs/<run>/predictions.jsonl + the dev questions)
 rows: {"ref", "pred"}; reference rows without any "Điều N" are ignored.
@@ -8,16 +8,16 @@ import statistics as st
 import sys
 
 from evaluate.metrics import rouge_l_score
-from train.preference.grpo import DIEU
+from train.preference.grpo import ARTICLE
 
 
 def cite_stats(rows: list[dict]) -> dict:
     hit, miss = [], []
     for r in rows:
-        want = set(DIEU.findall(r["ref"]))
+        want = set(ARTICLE.findall(r["ref"]))
         if not want:
             continue
-        (hit if want <= set(DIEU.findall(r["pred"])) else miss).append(rouge_l_score(r["pred"], r["ref"]))
+        (hit if want <= set(ARTICLE.findall(r["pred"])) else miss).append(rouge_l_score(r["pred"], r["ref"]))
     n = len(hit) + len(miss)
     mean = lambda x: round(st.mean(x), 4) if x else None  # noqa: E731
     return {"n": n, "match_share": round(len(hit) / n, 3) if n else None, "rouge_match": mean(hit), "rouge_mismatch": mean(miss)}

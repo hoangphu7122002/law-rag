@@ -27,7 +27,7 @@ class Article:
         return self.key.rsplit("#", 1)[0]
 
     @property
-    def dieu(self) -> str:
+    def article(self) -> str:
         return self.key.rsplit("#", 1)[1]
 
 
@@ -68,7 +68,7 @@ def verify_text(text: str, art: Article, kind: str, blocked: frozenset | set = f
     t = norm(text)
     if len(t) < 40:
         return "too_short"
-    if not re.search(rf"Điều\s+{re.escape(art.dieu)}(?![\w])", t, flags=re.I):
+    if not re.search(rf"Điều\s+{re.escape(art.article)}(?![\w])", t, flags=re.I):
         return "wrong_article" if re.search(r"Điều\s+\d+", t) else "no_article_number"
     if numbers(t) - numbers(art.text) - numbers(art.title) - numbers(art.key):
         return "new_numbers"
@@ -137,8 +137,8 @@ class Group:
         return "\n".join(a.text for a in self.items)
 
     @property
-    def dieus(self) -> list:
-        return [a.dieu for a in self.items]
+    def articles(self) -> list:
+        return [a.article for a in self.items]
 
 
 def groups(arts: list[Article], size: int = 3) -> list[Group]:
@@ -150,7 +150,7 @@ def groups(arts: list[Article], size: int = 3) -> list[Group]:
         cur.append(a)
     if cur:
         out.append(cur)
-    return [Group(f"{c[0].law}#{c[0].dieu}" + (f"-{c[-1].dieu}" if len(c) > 1 else ""), tuple(c)) for c in out]
+    return [Group(f"{c[0].law}#{c[0].article}" + (f"-{c[-1].article}" if len(c) > 1 else ""), tuple(c)) for c in out]
 
 
 def make_prompt_multi(batch) -> str:
@@ -174,9 +174,9 @@ def verify_multi(text: str, g: Group, kind: str, question: str = "", blocked=fro
     cited = set(re.findall(r"Điều\s+(\d+[a-z]?)", t, flags=re.I))
     if not cited:
         return "no_article_number"
-    if cited - {d.lower() for d in g.dieus} - {d for d in g.dieus}:
+    if cited - {d.lower() for d in g.articles} - {d for d in g.articles}:
         return "wrong_article"
-    if kind == "qa_multi" and len(g.dieus) > 1 and len(cited) < 2:
+    if kind == "qa_multi" and len(g.articles) > 1 and len(cited) < 2:
         return "single_article"
     allowed = numbers(g.text) | numbers(g.title) | numbers(g.key) | numbers(question)
     if numbers(t) - allowed:

@@ -12,7 +12,7 @@ Out: text = one paragraph per line; metadata["title"] (e.g. "Chỉ thị 06/2008
 both the embedding and the LLM context through the node templates; number, type, field, issuer, issued,
 effective, status, level, year are kept for filters and boosts, hidden from embedding and LLM.
 
-    IngestionPipeline(transformations=[LawCleaner(), DieuNodeParser()]).run(documents=docs)
+    IngestionPipeline(transformations=[LawCleaner(), ArticleNodeParser()]).run(documents=docs)
     LawCleaner.parse(raw_text, source)  -> CleanDoc(text, meta, relations)   # also used by the graph builder
 """
 import re

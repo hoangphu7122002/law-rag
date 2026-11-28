@@ -8,7 +8,7 @@ def P(pid):
     return Passage(pid=pid, doc="d", text=pid)
 
 
-KEY = lambda p: p.pid   # noqa: E731 - the passage id stands for its "<law>#<Dieu>" key
+KEY = lambda p: p.pid   # noqa: E731 - the passage id stands for its "<law>#<Article>" key
 
 
 def test_missing_gold_returns_one_pool_passage_per_absent_gold_article():

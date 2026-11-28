@@ -22,7 +22,7 @@ CHAPTER = re.compile(r"(?m)^Chương\s+[IVXLC\d]+\b.*$")
 NODE_KEYS = ["article", "heading", "chapter"]
 
 
-class DieuNodeParser(NodeParser):
+class ArticleNodeParser(NodeParser):
     max_chars: int = Field(default=2000, description="articles longer than this are split")
     overlap: int = Field(default=100)
     split: str = Field(default="recursive", description="how long articles are cut: recursive | sentence | khoan | semantic")
@@ -35,7 +35,7 @@ class DieuNodeParser(NodeParser):
 
     @classmethod
     def class_name(cls) -> str:
-        return "DieuNodeParser"
+        return "DieuNodeParser"   # serialized/hashed by LlamaIndex pipelines: keep the old string so existing caches stay valid
 
     def _parse_nodes(self, nodes: Sequence[BaseNode], show_progress: bool = False, **kwargs) -> list[BaseNode]:
         out: list[BaseNode] = []
@@ -98,3 +98,6 @@ class DieuNodeParser(NodeParser):
         return [pieces[0]] + [f"{heading}\n{p}" if heading else p for p in pieces[1:]]
 
 
+
+
+DieuNodeParser = ArticleNodeParser  # backward-compat alias (old name; pickled/serialized pipelines may reference it)

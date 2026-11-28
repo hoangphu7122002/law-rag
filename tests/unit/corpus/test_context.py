@@ -28,13 +28,13 @@ def test_muc_under_chuong_and_reset_on_new_chuong():
     assert chapter_of(doc, "6") == "Chương III: Xử lý"
 
 
-def test_no_chapters_or_missing_dieu_gives_empty():
+def test_no_chapters_or_missing_article_gives_empty():
     doc = "Thông tư số 1/2020/TT-BTC\nĐiều 1. Phạm vi\nx\n"
     assert chapter_of(doc, "1") == ""
     assert chapter_of(SEPARATE, "99") == ""
 
 
-def test_duplicate_dieu_number_takes_first_occurrence():
+def test_duplicate_article_number_takes_first_occurrence():
     doc = "Chương I Chung\nĐiều 1. A\nx\nChương II Riêng\nĐiều 1. B\ny\n"
     assert chapter_of(doc, "1") == "Chương I: Chung"
 
@@ -42,11 +42,11 @@ def test_duplicate_dieu_number_takes_first_occurrence():
 from corpus.context import scope_of
 
 
-def test_scope_first_sentence_of_dieu_1():
+def test_scope_first_sentence_of_article_1():
     assert scope_of(SEPARATE) == "Luật này quy định về tổ chức tín dụng."
 
 
-def test_scope_absent_when_no_dieu_1():
+def test_scope_absent_when_no_article_1():
     assert scope_of("Luật X\nĐiều 2. A\nbody\n") == ""
 
 

@@ -8,7 +8,7 @@ leads to that answer as if the answer were unknown; the training row is  prompt 
 """
 import re
 
-from evaluate.faithfulness import dieu_numbers
+from evaluate.faithfulness import article_numbers
 
 EMPTY_THINK = re.compile(r"<think>\s*</think>\s*$")
 LEAK = re.compile(r"đáp án|câu trả lời (chuẩn|mẫu|đã cho|cho sẵn)|theo (đáp án|câu trả lời chuẩn)|tham chiếu", re.I)
@@ -34,7 +34,7 @@ def valid_rationale(text: str, reference: str) -> bool:
     t = text.strip()
     if not (MIN_CHARS <= len(t) <= MAX_CHARS) or LEAK.search(t):
         return False
-    return dieu_numbers(reference) <= dieu_numbers(t)   # names every cited Điều; others may appear (the request asks to rule out near misses)
+    return article_numbers(reference) <= article_numbers(t)   # names every cited Điều; others may appear (the request asks to rule out near misses)
 
 
 def assemble(row: dict, rationale: str) -> dict:
@@ -58,7 +58,7 @@ def accept_trace(thought: str, final: str, reference: str, min_rouge: float = 0.
     from train.preference.grpo import is_refusal
     if is_refusal(reference):      # no-answer rows: the reasoning must end in a refusal too
         return is_refusal(final)
-    gold, cited = dieu_numbers(reference), dieu_numbers(final)
+    gold, cited = article_numbers(reference), article_numbers(final)
     if gold and cited != gold:
         return False
     return rouge_l_score(final, reference) >= min_rouge
@@ -69,7 +69,7 @@ def valid_thinking(text: str, reference: str, min_chars: int = 400, max_chars: i
     t = text.strip()
     if not (min_chars <= len(t) <= max_chars) or LEAK.search(t):
         return False
-    return dieu_numbers(reference) <= dieu_numbers(t)
+    return article_numbers(reference) <= article_numbers(t)
 
 
 VI_WORDS = ("của", "và", "là", "các", "không", "được", "điều", "khoản", "này", "câu hỏi")

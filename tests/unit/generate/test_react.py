@@ -31,8 +31,8 @@ class FakeTools:
         self.calls.append(("search", q))
         return [Passage("p", "50_2024_TT", "Điều 5. Nội dung", 1.0)]
 
-    def article(self, law, dieu):
-        self.calls.append(("article", law, dieu))
+    def article(self, law, article):
+        self.calls.append(("article", law, article))
         return "Điều 5. Toàn văn"
 
 

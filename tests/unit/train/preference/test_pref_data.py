@@ -113,7 +113,7 @@ def test_best_of_n_row_picks_the_highest_rouge_sample_inside_the_length_band_and
     assert best_of_n_row({**row, "reference": "Tôi không thể trả lời câu hỏi này."}, min_rouge=0.55) is None
 
 
-def test_contrast_pair_sets_a_candidate_citing_the_gold_dieu_against_one_citing_other_dieu():
+def test_contrast_pair_sets_a_candidate_citing_the_gold_article_against_one_citing_other_article():
     from train.preference.pref_data import contrast_pair
     ref = "Căn cứ theo khoản 2 Điều 17 Thông tư X như sau:\nNội dung điều mười bảy rất cụ thể về quy định này."
     right = "Căn cứ theo khoản 2 Điều 17 Thông tư X như sau:\nNội dung điều mười bảy rất cụ thể."

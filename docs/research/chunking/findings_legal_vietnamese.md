@@ -22,11 +22,11 @@ Legend: [SNIPPET] = seen in search summary only. [READ] = none.
 ## 3. Vietnamese legal RAG
 - [SNIPPET] VLSP 2025 Hoai et al., hierarchical chunking: leaf nodes >4000 tokens re-split into 2048-token chunks, 1024 overlap. ~2000+ legal docs segmented into articles, often lacking title metadata (hurts retrieval). https://aclanthology.org/2025.vlsp-1.18
 - [SNIPPET] VIDRILL (VLSP 2025): dual-level chunking, long chunks up to 2000 chars for rerank, fine chunks capped at 450; plus two-stage hard-negative mining. Likely https://preview.aclanthology.org/vol-to-evt/2025.vlsp-1.17.pdf (or 1.20; unconfirmed).
-- [SNIPPET] HF repo AnTrc2/R2AI2026-BUILD-AI-LEGAL-ASSISTANT: each leaf (Dieu/Khoan/Diem) = one chunk, text prefixed with doc name + article no. + heading hierarchy; Qwen3-Embedding-0.6B + FAISS. https://huggingface.co/AnTrc2/R2AI2026-BUILD-AI-LEGAL-ASSISTANT
+- [SNIPPET] HF repo AnTrc2/R2AI2026-BUILD-AI-LEGAL-ASSISTANT: each leaf (Article/Khoan/Diem) = one chunk, text prefixed with doc name + article no. + heading hierarchy; Qwen3-Embedding-0.6B + FAISS. https://huggingface.co/AnTrc2/R2AI2026-BUILD-AI-LEGAL-ASSISTANT
 - [SNIPPET] Other Vietnamese: arXiv 2409.13699 (Vietnamese Legal IR in QA), VLQA dataset 2507.19995, SCITEPRESS 137512. Chunk details unseen.
-- Gap: no source with retrieval metrics for per-Dieu vs fixed-size on Vietnamese data.
+- Gap: no source with retrieval metrics for per-Article vs fixed-size on Vietnamese data.
 
 ## Takeaways for law-rag
-- Chunk by structure (Dieu, split to Khoan only if long), prefix doc name + Dieu number + heading path (contextual header) is common practice.
-- Cap long Dieu with overlapping sub-chunks (VLSP: 2048/1024 tokens; VIDRILL: 450 chars fine level).
-- Our own ablation (per-Dieu vs fixed windows) would fill an open literature gap.
+- Chunk by structure (Article, split to Khoan only if long), prefix doc name + Article number + heading path (contextual header) is common practice.
+- Cap long Article with overlapping sub-chunks (VLSP: 2048/1024 tokens; VIDRILL: 450 chars fine level).
+- Our own ablation (per-Article vs fixed windows) would fill an open literature gap.

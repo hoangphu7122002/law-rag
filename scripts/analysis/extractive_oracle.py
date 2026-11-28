@@ -60,8 +60,8 @@ def main():
         m = KH.search(ref)
         if not m:
             continue
-        kh, dieu = m.group(1), m.group(2)
-        art = next(((p.rsplit("#", 1)[0].upper(), dieu) for p in g.pairs if p.rsplit("#", 1)[1] == dieu), None)
+        kh, article = m.group(1), m.group(2)
+        art = next(((p.rsplit("#", 1)[0].upper(), article) for p in g.pairs if p.rsplit("#", 1)[1] == article), None)
         if not art or art not in A:
             continue
         cl = clauses(A[art])

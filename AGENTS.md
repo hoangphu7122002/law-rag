@@ -52,7 +52,7 @@ This file is the entry point for every coding agent. `CLAUDE.md` points here.
 
 ```
 src/        CODE — on PYTHONPATH; class map in docs/reference/structure.md
-├─ corpus/    DatasetBuilder · QASet · CorpusReader · DieuNodeParser
+├─ corpus/    DatasetBuilder · QASet · CorpusReader · ArticleNodeParser
 ├─ index/     Chunker · IndexStore (nodes + FAISS, cached in data/index/<key>/)
 ├─ retrieve/  RetrieverFactory (dense | bm25 | hybrid + reranker) · Retrieval (cached in data/cache/retrieval/)
 ├─ generate/  Prompt (prompts/*.md) · Generator (OpenAI-compatible LLM, MBR) · ReactGenerator (tools) · WebSearch · Gate · FakeGenerator
@@ -76,7 +76,7 @@ Framework: **LlamaIndex** for RAG parts (node parsers, FAISS index, BM25, query 
 
 ## Code style
 
-- Classes with one job each; one level of inheritance at most (e.g. `DieuNodeParser(NodeParser)`).
+- Classes with one job each; one level of inheritance at most (e.g. `ArticleNodeParser(NodeParser)`).
 - Heavy models load on first use, never at import or in a cheap constructor; heavy imports inside methods.
 - Files ≤ ~300 lines; no `utils.py`; new knob → `configs/base.yaml` with a comment, never a hidden default.
 - Science code never knows which machine it runs on: only `configs/backends/*.yaml` and `src/ops/` do; science modules never import `ops`.

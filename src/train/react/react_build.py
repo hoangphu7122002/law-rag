@@ -30,15 +30,15 @@ def complete(msgs: list[dict]) -> bool:
     return called == answered
 
 
-def select_s1(rows, reference_of, gold_dieu_of, keep_qids, grade, max_per_question: int = 1) -> list[dict]:
+def select_s1(rows, reference_of, gold_article_of, keep_qids, grade, max_per_question: int = 1) -> list[dict]:
     """Good trajectories of kept questions: final answer grades ok vs the course reference with the gold Điều cited, conversation complete.
-    Best rougeL per question first (ties: fewer tool calls), at most `max_per_question`. reference_of / gold_dieu_of: dict or callable by qid."""
+    Best rougeL per question first (ties: fewer tool calls), at most `max_per_question`. reference_of / gold_article_of: dict or callable by qid."""
     best: dict[str, list[tuple]] = {}
     for i, r in enumerate(rows):
         msgs = r["messages"]
         if r["qid"] not in keep_qids or not complete(msgs):
             continue
-        g = grade(msgs[-1]["content"], _lookup(reference_of, r["qid"]) or "", _lookup(gold_dieu_of, r["qid"]) or set())
+        g = grade(msgs[-1]["content"], _lookup(reference_of, r["qid"]) or "", _lookup(gold_article_of, r["qid"]) or set())
         if g["ok"]:
             best.setdefault(r["qid"], []).append((-g["rouge"], n_tool_calls(msgs), i, r))
     return [t[3] for qid in best for t in sorted(best[qid], key=lambda t: t[:3])[:max_per_question]]
@@ -84,7 +84,7 @@ def stats(selected: list[dict], all_rows: list[dict]) -> dict:
             "share_with_law_tool": share(lambda r: bool(_tool_names(r["messages"]) & {"get_article", "search_law"}))}
 
 
-def gold_dieu(pairs) -> set[str]:
+def gold_article(pairs) -> set[str]:
     """{'50/2024/TT-NHNN#5', ...} -> {'5'}"""
     return {p.rsplit("#", 1)[1] for p in pairs or ()}
 
@@ -108,12 +108,12 @@ def main() -> None:
     train, report = Decontam().filter(QASet().load("train"))
     gold = RetrievalEval().gold
     refs = {q.qid: q.answer for q in train}
-    dieu = {q.qid: gold_dieu(gold[q.qid].pairs) if q.qid in gold else set() for q in train}
+    article = {q.qid: gold_article(gold[q.qid].pairs) if q.qid in gold else set() for q in train}
     rows = [json.loads(line) for p in a.runs for line in Path(p).read_text(encoding="utf-8").splitlines() if line.strip()]
     if a.final == "gold":
         selected = rewrite_gold(rows, refs, {q.qid: set(gold[q.qid].pairs) if q.qid in gold else set() for q in train}, set(refs), a.max_per_question, a.min_tool_calls)
     else:
-        selected = select_s1(rows, refs, dieu, set(refs), grade, a.max_per_question)
+        selected = select_s1(rows, refs, article, set(refs), grade, a.max_per_question)
     specs = [ALL_TOOLS[n] for n in a.tools.split(",")]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

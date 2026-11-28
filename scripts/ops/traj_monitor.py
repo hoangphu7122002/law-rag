@@ -5,7 +5,7 @@ from pathlib import Path
 
 import polars as pl
 
-from train.react.react_build import gold_dieu
+from train.react.react_build import gold_article
 from train.react.react_data import grade
 from train.react.traj_stats import gold_count_group, rouge_band, should_stop, summarize
 
@@ -23,7 +23,7 @@ def main() -> None:
     ap.add_argument("--no-tools", action="store_true", help="run is not meant to use tools")
     a = ap.parse_args()
     qa = {r["qid"]: r for r in pl.read_parquet("data/processed/qa.parquet").iter_rows(named=True)}
-    gold = {r["qid"]: gold_dieu(r["pairs"]) for r in pl.read_parquet("data/processed/gold.parquet").iter_rows(named=True)}
+    gold = {r["qid"]: gold_article(r["pairs"]) for r in pl.read_parquet("data/processed/gold.parquet").iter_rows(named=True)}
     for f in a.files:
         rows = [json.loads(l) for l in Path(f).read_text().splitlines() if l.strip()]
         rows = [r for r in rows if r["qid"] in qa]
