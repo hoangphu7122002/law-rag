@@ -14,7 +14,6 @@
 \setlist{itemsep=1pt,topsep=3pt}
 \renewcommand{\arraystretch}{1.08}
 \newcommand{\rl}{ROUGE-L}
-\newcommand{\dieu}{\textit{Điều}}
 \newcommand{\ci}[2]{{\scriptsize[#1,\,#2]}}
 \newcommand{\best}[1]{\textbf{#1}}
 
@@ -27,7 +26,7 @@
 \maketitle
 
 \begin{abstract}
-We study retrieval-augmented question answering (RAG) over Vietnamese legal texts under two constraints: the answering model must have fewer than four billion parameters, and the reference answers follow a rigid template (``\textit{Căn cứ tại khoản $k$ Điều $n$ \ldots\ quy định \ldots}'') followed by a near-verbatim quotation of the cited article. Starting from the course baseline (recursive chunking, a Vietnamese SBERT embedder, FAISS and Qwen1.5-1.8B; test \rl{} $0.171$), we improve each stage of the pipeline and accept a change only when a paired bootstrap on a development split supports it. Three steps carry almost all of the gain: (i)~an index that contains the laws the questions cite (test law-hit rate $0.00\!\to\!0.62$); (ii)~supervised fine-tuning of Qwen3.5-2B on decontaminated pairs with few-shot demonstrations and refusal rows; and (iii)~two rounds of on-policy preference optimisation (DPO) on the model's own best-versus-worst samples. After step~(iii), a single greedy generation matches $8$-sample minimum-Bayes-risk (MBR) decoding. On the held-out test split ($200$ questions) the system reaches \rl{} $0.643$ with one generation per question (cosine $0.916$, token overlap $0.734$, BLEU-1 $0.582$), and $0.652$ with MBR-8. A configuration fixed in advance and retrained on train plus development data lands at $0.640$/$0.646$, inside the seed spread. The same recipe on 4B and 9B models, which exceed the size limit and serve as analysis only, reaches $0.666$ and $0.677$, so model size is a small lever. We also report what did not help (retrieval fine-tuning, legal-domain base models, continued pre-training, agents, thinking-mode training, quantisation), locate the remaining error with oracle analyses, and package the system as a container with three inference endpoints. On one L40S, sequential requests take $2.6$\,s at the median and $6.6$\,s at the p95; two cards serve $15$--$18$ concurrent users within a $10$\,s p95.
+We study retrieval-augmented question answering (RAG) over Vietnamese legal texts under two constraints: the answering model must have fewer than four billion parameters, and the reference answers follow a rigid template (``\textit{Căn cứ tại khoản $k$ Điều $n$ \ldots\ quy định \ldots}'') followed by a near-verbatim quotation of the cited article (\textit{Điều}). Starting from the course baseline (recursive chunking, a Vietnamese SBERT embedder, FAISS and Qwen1.5-1.8B; test \rl{} $0.171$), we improve each stage of the pipeline and accept a change only when a paired bootstrap on a development split supports it. Three steps carry almost all of the gain: (i)~an index that contains the laws the questions cite (test law-hit rate $0.00\!\to\!0.62$); (ii)~supervised fine-tuning of Qwen3.5-2B on decontaminated pairs with few-shot demonstrations and refusal rows; and (iii)~two rounds of on-policy preference optimisation (DPO) on the model's own best-versus-worst samples. After step~(iii), a single greedy generation matches $8$-sample minimum-Bayes-risk (MBR) decoding. On the held-out test split ($200$ questions) the system reaches \rl{} $0.643$ with one generation per question (cosine $0.916$, token overlap $0.734$, BLEU-1 $0.582$), and $0.652$ with MBR-8. A configuration fixed in advance and retrained on train plus development data lands at $0.640$/$0.646$, inside the seed spread. The same recipe on 4B and 9B models, which exceed the size limit and serve as analysis only, reaches $0.666$ and $0.677$, so model size is a small lever. We also report what did not help (retrieval fine-tuning, legal-domain base models, continued pre-training, agents, thinking-mode training, quantisation), locate the remaining error with oracle analyses, and package the system as a container with three inference endpoints. On one L40S, sequential requests take $2.6$\,s at the median and $6.6$\,s at the p95; two cards serve $15$--$18$ concurrent users within a $10$\,s p95.
 \end{abstract}
 
 %------------------------------------------------------------------------------
@@ -44,7 +43,7 @@ We treat the task as an empirical systems problem. We split the pipeline into re
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Corpus-aware retrieval.} One chunk per \dieu, cleaning and de-duplication, an index extended with the laws the QA set cites, then dense top-50 and a cross-encoder reranker. The share of questions whose cited law can be retrieved rises from $0$ to $0.62$. With an untuned Vietnamese 3B generator, test \rl{} rises from $0.171$ to $0.443$ (Section~\ref{sec:retrieval}).
+\item \textbf{Corpus-aware retrieval.} One chunk per article, cleaning and de-duplication, an index extended with the laws the QA set cites, then dense top-50 and a cross-encoder reranker. The share of questions whose cited law can be retrieved rises from $0$ to $0.62$. With an untuned Vietnamese 3B generator, test \rl{} rises from $0.171$ to $0.443$ (Section~\ref{sec:retrieval}).
 \item \textbf{A supervised recipe for a 2.27B model}: decontaminated pairs, few-shot demonstrations drawn from the nearest training questions, gold-passage injection and refusal rows. Fine-tuning is worth $+0.23$ dev \rl{} over the raw model. The recipe adds $+0.03$ over plain fine-tuning on dev, mostly through the two demonstrations at inference, and does not carry over to test ($-0.010$, n.s.; Section~\ref{sec:generator}).
 \item \textbf{On-policy, iterated DPO} on best-versus-worst self-samples, scored by the evaluation metric itself:
   \begin{itemize}[leftmargin=*]
@@ -75,7 +74,7 @@ The course corpus has $16{,}441$ plain-text legal documents ($428$\,MB; $63.1$M 
 \begin{itemize}[leftmargin=*]
 \item \textbf{Issuers:} local regulations dominate (Địa phương $64.8\%$), followed by ministries ($23.3\%$), the Government ($7.3\%$) and the National Assembly ($0.4\%$).
 \item \textbf{Types:} decisions (\textit{Quyết định}) are $54.8\%$ of all documents.
-\item \textbf{Articles:} $12{,}272$ documents contain at least one \dieu{} ($84{,}222$ articles in total).
+\item \textbf{Articles:} $12{,}272$ documents contain at least one article ($84{,}222$ articles in total).
 \item \textbf{Years:} 1929 to 2025, median 2015.
 \item \textbf{Relations:} documents carry relation blocks (``based on'', ``replaced by'', \ldots) that give $190{,}981$ edges.
 \end{itemize}
@@ -100,7 +99,7 @@ After exact and near-duplicate removal ($186$ documents dropped), the final stor
 \paragraph{Decontamination.}
 Nothing a model is trained on may contain knowledge tied to the test split. We drop training and development pairs that either:
 \begin{itemize}[leftmargin=*]
-\item cite the same (law, \dieu) as a test answer ($16\%$ of train), or
+\item cite the same (law, article) as a test answer ($16\%$ of train), or
 \item share a non-boilerplate 13-gram with a test answer ($20\%$ of train).
 \end{itemize}
 After filtering, $1{,}452$ training and $188$ development pairs remain for fine-tuning. The retrieval store may contain full laws but never test question/answer pairs.
@@ -108,13 +107,13 @@ After filtering, $1{,}452$ training and $188$ development pairs remain for fine-
 \paragraph{Development subsets.}
 Dev overlaps more with the retained training pairs than test does:
 \begin{itemize}[leftmargin=*]
-\item $45\%$ of development questions share a \dieu{} with retained training pairs (test: $0\%$);
+\item $45\%$ of development questions share an article with retained training pairs (test: $0\%$);
 \item $72\%$ share a 13-gram (test: $32\%$).
 \end{itemize}
 Plain dev is therefore optimistic for fine-tuned models, and we report three views:
 \begin{itemize}[leftmargin=*]
 \item \texttt{dev} ($300$ questions);
-\item \texttt{dev\_clean} ($166$; no shared \dieu);
+\item \texttt{dev\_clean} ($166$; no shared article);
 \item \texttt{dev\_strict} ($74$; additionally no shared non-boilerplate 13-gram), the closest to the test condition.
 \end{itemize}
 
@@ -152,9 +151,9 @@ The retrieval tables (Tables~\ref{tab:corpus}, \ref{tab:retrabl} and~\ref{tab:ch
  \node[model,right=of q] (emb) {Embedder\\{\scriptsize endpoint}};
  \node[box,right=of emb] (faiss) {FAISS dense\\top-50};
  \node[model,right=of faiss] (rr) {Reranker\\{\scriptsize endpoint}};
- \node[box,right=of rr] (top) {top-5 \dieu};
+ \node[box,right=of rr] (top) {top-5 articles};
  \node[box,fill=gray!15,below=9mm of top] (guard) {Refusal guard\\(best rerank score $\geq\tau$)};
- \node[box,left=of guard] (prompt) {Prompt:\\2 shots + 5 \dieu\ + question};
+ \node[box,left=of guard] (prompt) {Prompt:\\2 shots + 5 articles + question};
  \node[model,left=of prompt] (llm) {LLM (DPO)\\{\scriptsize endpoint, greedy}};
  \node[box,left=of llm] (ans) {Answer\\+ sources};
  \draw[arr] (q)--(emb); \draw[arr] (emb)--(faiss); \draw[arr] (faiss)--(rr); \draw[arr] (rr)--(top);
@@ -166,7 +165,7 @@ The retrieval tables (Tables~\ref{tab:corpus}, \ref{tab:retrabl} and~\ref{tab:ch
 
 \subsection{Retrieval}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Preparation.} Documents are cleaned (headers, signatures and tails removed), de-duplicated, and split into one chunk per \dieu. Long articles are split at $2{,}000$ characters with an overlap of $100$.
+\item \textbf{Preparation.} Documents are cleaned (headers, signatures and tails removed), de-duplicated, and split into one chunk per article. Long articles are split at $2{,}000$ characters with an overlap of $100$.
 \item \textbf{Dense retrieval.} Chunks are embedded with the AITeamVN Vietnamese Embedding model (568M parameters, $512$ tokens; a bge-m3-style encoder \cite{bgem3} fine-tuned for Vietnamese) into an inner-product FAISS index \cite{faiss}, which returns the top $50$.
 \item \textbf{Reranking.} The AITeamVN Vietnamese Reranker cross-encoder \cite{monobert} (max length $1{,}024$) re-scores these $50$, and the top $k{=}5$ go to the generator.
 \end{enumerate}
@@ -175,14 +174,14 @@ Both encoder models are served by vLLM \cite{vllm} pooling servers. The pipeline
 \subsection{Generator and supervised fine-tuning}
 The answering model is Qwen3.5-2B ($2.27$B parameters; we write ``2B'' for short; Qwen family \cite{qwen3}) with thinking mode disabled. The prompt contains:
 \begin{itemize}[leftmargin=*]
-\item the retrieved \dieu{} passages;
+\item the retrieved article passages;
 \item optionally two demonstrations: the nearest decontaminated training questions by token Jaccard, with their reference answers;
 \item the question.
 \end{itemize}
 Supervised fine-tuning uses LoRA \cite{lora} ($r{=}32$, all linear layers) on the decontaminated pairs, rendered with exactly the inference prompt; the loss covers the answer only. The final recipe, \emph{v3b}, combines four elements:
 \begin{enumerate}[leftmargin=*,label=(\alph*)]
 \item a random number $k\in[3,10]$ of passages per example;
-\item \emph{gold injection}: when retrieval missed the gold \dieu, it is inserted with probability $0.7$ (RAFT-style \cite{raft});
+\item \emph{gold injection}: when retrieval missed the gold article, it is inserted with probability $0.7$ (RAFT-style \cite{raft});
 \item $0$--$3$ demonstrations per example;
 \item with probability $0.2$, an extra row whose context was retrieved for an unrelated question and whose target is a refusal.
 \end{enumerate}
@@ -205,7 +204,7 @@ R=0.6\,\mathrm{RL}+0.2\,\mathrm{TO}+0.2\,\mathrm{cite}-p_{\mathrm{copy}}-p_{\mat
 where:
 \begin{itemize}[leftmargin=*]
 \item $\mathrm{RL}$ is \rl{} and $\mathrm{TO}$ is token overlap;
-\item $\mathrm{cite}$ is the fraction of the reference's \dieu{} numbers that appear in the answer;
+\item $\mathrm{cite}$ is the fraction of the reference's article numbers that appear in the answer;
 \item $p_{\mathrm{copy}}$ penalises copying more than $90\%$ of the prompt's 8-grams;
 \item $p_{\mathrm{len}}$ is a two-sided band around the reference length.
 \end{itemize}
@@ -296,7 +295,7 @@ Final, seed 2, greedy & Final, greedy & \rl{} & $+.006$ & \ci{-.009}{+.019} (n.s
 
 \subsection{Retrieval study}\label{sec:retrieval}
 \paragraph{Corpus coverage is the dominant factor.}
-Table~\ref{tab:corpus} varies the retrieval store with the generator fixed (Vi-Qwen2-3B-RAG, no fine-tuning). Cleaning and per-\dieu{} chunking change nothing (A2a/A2b), because the cited laws are simply absent. Adding central-government laws (A2c, a test-blind rule: issued since 2010) and then every document the QA set cites (A2d, since 2000) raises dev law-hit from $\approx0.02$ to $0.58$--$0.63$ ($0.62$ on test for the final store) and \rl{} from $0.17$ to $0.42$ on dev ($0.44$ on test).
+Table~\ref{tab:corpus} varies the retrieval store with the generator fixed (Vi-Qwen2-3B-RAG, no fine-tuning). Cleaning and per-article chunking change nothing (A2a/A2b), because the cited laws are simply absent. Adding central-government laws (A2c, a test-blind rule: issued since 2010) and then every document the QA set cites (A2d, since 2000) raises dev law-hit from $\approx0.02$ to $0.58$--$0.63$ ($0.62$ on test for the final store) and \rl{} from $0.17$ to $0.42$ on dev ($0.44$ on test).
 \begin{table}[H]
 \centering
 \caption{Effect of the retrieval store (dev $n{=}300$; test in parentheses, not used for selection). Law-hit (dev) = fraction of questions whose cited law is among the retrieved passages.}\label{tab:corpus}
@@ -305,7 +304,7 @@ Table~\ref{tab:corpus} varies the retrieval store with the generator fixed (Vi-Q
 Id & Store & Law-hit & \rl{} dev & \rl{} test\\
 \midrule
 A2a & course corpus, cleaned, recursive chunks & .013 & .170 & (.176)\\
-A2b & course corpus, one chunk per \dieu & .017 & .171 & (.176)\\
+A2b & course corpus, one chunk per article & .017 & .171 & (.176)\\
 A2c & + central-government laws since 2010 & .590 & .415 & (.437)\\
 A2d & + all cited laws (portal crawl), $\ge$2000 & .577 & .421 & (.444)\\
 A2e & + near-duplicate removal & \best{.633} & \best{.423} & (.443)\\
@@ -318,15 +317,15 @@ Table~\ref{tab:retrabl} compares retrievers on the final store.
 \begin{itemize}[leftmargin=*]
 \item \textbf{Lexical retrieval is far weaker} than the dense embedder (Doc@5 $.65$ against $.89$). Fusing it with dense results lowers recall compared with dense alone.
 \item \textbf{Hybrid after reranking} is on par with dense on dev but not better, so we keep the simpler dense-plus-reranker stack.
-\item \textbf{Reranking} adds about $+0.04$ Doc@5 and $+0.06$ \dieu{}@5; at the retrieval level its depth ($20$--$100$ candidates) matters little.
-\item \textbf{More passages buy little recall:} on test, \dieu{}@5/10/20 is $.898/.944/.966$. For the fine-tuned generator, $k{=}10$ was worse than $k{=}5$ (dev \rl{} $.612$ against $.633$ for v3b), consistent with long contexts diluting the relevant passage \cite{lostmiddle}.
+\item \textbf{Reranking} adds about $+0.04$ Doc@5 and $+0.06$ Article@5; at the retrieval level its depth ($20$--$100$ candidates) matters little.
+\item \textbf{More passages buy little recall:} on test, Article@5/10/20 is $.898/.944/.966$. For the fine-tuned generator, $k{=}10$ was worse than $k{=}5$ (dev \rl{} $.612$ against $.633$ for v3b), consistent with long contexts diluting the relevant passage \cite{lostmiddle}.
 \end{itemize}
 \begin{table}[H]
 \centering
-\caption{Retrieval variants (retrieval only, top-10 returned; dev / test). Documents $n{=}281/193$ and articles $n{=}264/177$ have a recoverable gold. ``+rr$N$'' = reranker over $N$ candidates; hybrid = reciprocal-rank fusion of dense and BM25. The fine-tuned reranker was trained on $4{,}015$ groups (gold \dieu{} positives, dense hard negatives).}\label{tab:retrabl}
+\caption{Retrieval variants (retrieval only, top-10 returned; dev / test). Documents $n{=}281/193$ and articles $n{=}264/177$ have a recoverable gold. ``+rr$N$'' = reranker over $N$ candidates; hybrid = reciprocal-rank fusion of dense and BM25. The fine-tuned reranker was trained on $4{,}015$ groups (gold article positives, dense hard negatives).}\label{tab:retrabl}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Retriever & Doc@1 & Doc@5 & \dieu{}@1 & \dieu{}@5 & Doc MRR\\
+Retriever & Doc@1 & Doc@5 & Article@1 & Article@5 & Doc MRR\\
 \midrule
 Dense (no reranker) & .619/.596 & .890/.891 & .542/.548 & .845/.842 & .737/.721\\
 Dense + rr20 & .651/.648 & .929/.928 & .591/.610 & .894/.904 & .775/.761\\
@@ -344,30 +343,30 @@ Dense + fine-tuned rr50 (dev only) & -- & -- & .712 & -- & --\\
 \paragraph{Better ranking does not reach the answer.}
 Every attempt to improve the ranking itself left generation unchanged:
 \begin{itemize}[leftmargin=*]
-\item \textbf{Fine-tuned reranker.} Raises pipeline \dieu{}@1 from about $.59$ (Table~\ref{tab:retrabl}) to $.712$ on dev, but generation does not improve ($.6325\to.6253$).
-\item \textbf{Fine-tuned embedder.} The best of fifteen variants (LoRA or full, several learning rates) gains $+0.023$ \dieu{}@1 \ci{+0.004}{+0.045}, which does not meet the acceptance rule.
-\item \textbf{Other zero-shot embedders.} AITeamVN's embedder (\dieu{}@1 $.534$, MRR $.674$ on its own top-50 pool) beat bge-m3 ($.523$) and Qwen3-Embedding-4B/8B ($.51$, 9--12$\times$ slower).
+\item \textbf{Fine-tuned reranker.} Raises pipeline Article@1 from about $.59$ (Table~\ref{tab:retrabl}) to $.712$ on dev, but generation does not improve ($.6325\to.6253$).
+\item \textbf{Fine-tuned embedder.} The best of fifteen variants (LoRA or full, several learning rates) gains $+0.023$ Article@1 \ci{+0.004}{+0.045}, which does not meet the acceptance rule.
+\item \textbf{Other zero-shot embedders.} AITeamVN's embedder (Article@1 $.534$, MRR $.674$ on its own top-50 pool) beat bge-m3 ($.523$) and Qwen3-Embedding-4B/8B ($.51$, 9--12$\times$ slower).
 \item \textbf{Chapter/scope prefixes and a kNN prior.} Embedding the chapter/scope line into chunks, and a kNN prior over training questions, gave no significant gain.
-\item \textbf{LLM re-ranking (exploratory ceiling).} GLM-5.3 and DeepSeek-V4 re-ranked the top-10 articles of the dev questions (dev text only; not part of the system). This raises \dieu{}@1 by $+.14$ and $+.10$ over the fine-tuned reranker (paired intervals exclude 0), while \dieu{}@5 is unchanged. Feeding the final model (DPO round~2, Section~\ref{sec:posttrain}) the re-ranked passages gives $.6654$ and $.6637$ against $.6637$.
+\item \textbf{LLM re-ranking (exploratory ceiling).} GLM-5.3 and DeepSeek-V4 re-ranked the top-10 articles of the dev questions (dev text only; not part of the system). This raises Article@1 by $+.14$ and $+.10$ over the fine-tuned reranker (paired intervals exclude 0), while Article@5 is unchanged. Feeding the final model (DPO round~2, Section~\ref{sec:posttrain}) the re-ranked passages gives $.6654$ and $.6637$ against $.6637$.
 \end{itemize}
 The model does read the passage order (reversed $.615$, shuffled $.646$), but it does not profit from a better one.
 
 \paragraph{Chunking.}
 Long articles are $17\%$ of the $4.6{\times}10^5$ articles but hold $67\%$ of the characters. We re-indexed the store with other ways of cutting them and measured retrieval only, with the final stack (Table~\ref{tab:chunk}).
 \begin{itemize}[leftmargin=*]
-\item \textbf{Fixed pieces of $1{,}000$ characters} lose context and lower \dieu{}@5 (dev $-.023$ \ci{-.046}{-.004}).
+\item \textbf{Fixed pieces of $1{,}000$ characters} lose context and lower Article@5 (dev $-.023$ \ci{-.046}{-.004}).
 \item \textbf{Cutting at sentence ends} recovers most of that loss.
 \item \textbf{Packing whole clauses} up to $2{,}000$ characters cannot be distinguished from the control ($+.004$ \ci{-.011}{+.019}).
 \item \textbf{Semantic chunking} (breakpoints at the $90$th percentile of neighbouring-sentence distance) produced $1.88$ million chunks against $0.72$ million. Its index build ($3.7$\,h) exceeded the $46$\,GB memory cap and did not complete, in line with reports that semantic chunking does not beat simple splitters on natural documents \cite{vectara}.
 \end{itemize}
-No variant passed the gate stated in advance (lower bound of the \dieu{}@5 interval above zero), so none reached a generation run.
+No variant passed the gate stated in advance (lower bound of the Article@5 interval above zero), so none reached a generation run.
 \begin{table}[H]
 \centering
-\caption{Chunking variants, retrieval only (dense top-50 $\to$ reranker top-5). \dieu{}@5 with the paired difference to the control (one chunk per article, split at $2{,}000$ characters) and its $95\%$ interval. Test is shown for reference only. The two $1{,}000$-character clause and fixed variants happen to find the same number of test articles ($155$ of $177$).}\label{tab:chunk}
+\caption{Chunking variants, retrieval only (dense top-50 $\to$ reranker top-5). Article@5 with the paired difference to the control (one chunk per article, split at $2{,}000$ characters) and its $95\%$ interval. Test is shown for reference only. The two $1{,}000$-character clause and fixed variants happen to find the same number of test articles ($155$ of $177$).}\label{tab:chunk}
 \small\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Variant & dev \dieu{}@5 & difference & test \dieu{}@5 & difference\\
+Variant & dev Article@5 & difference & test Article@5 & difference\\
 \midrule
 Control (per-article, $2000$) & .905 & -- & .898 & --\\
 Clauses merged up to $2000$ & .909 & $+.004$ \ci{-.011}{+.019} & .904 & $+.006$ \ci{.000}{+.017}\\
@@ -380,7 +379,7 @@ Semantic $1000$ & \multicolumn{4}{c}{index build did not complete (memory)}\\
 \end{table}
 
 \paragraph{Retrieval is not the bottleneck for the fine-tuned model.}
-Injecting the gold \dieu{} at rank~1 (an oracle) adds little:
+Injecting the gold article at rank~1 (an oracle) adds little:
 \begin{itemize}[leftmargin=*]
 \item \textbf{SFT model:} $+0.004$ \ci{-0.003}{+0.012} on dev.
 \item \textbf{Best PiSSA-based DPO model} (Section~\ref{sec:pissa}): $+0.007$ \ci{+0.001}{+0.014} ($.6743\to.6815$). Almost all of it comes from the $25$ questions whose gold article had been missed ($.350\to.428$).
@@ -486,8 +485,8 @@ Continued pretraining on legal text is reported to add only $0.4$--$0.7$ \rl{} a
 Qwen3.5 can reason in a \texttt{<think>} block before answering. We tested it in three settings (Table~\ref{tab:think}):
 \begin{enumerate}[leftmargin=*]
 \item Turning thinking on at inference for models fine-tuned without it hurts.
-\item To train thinking explicitly, we built rationales in the STaR style \cite{star}: Qwen3.5-9B was shown the context, the question \emph{and} the reference, and asked to write the 3--6 Vietnamese sentences of reasoning that lead to it. The reasoning had to name the cited \dieu{} and could rule out neighbouring ones. The training target is the rationale followed by the reference answer.
-\item Letting the 9B think blindly and keeping traces whose answer cites the right \dieu{} gave $1$ usable trace out of the $1{,}683$ rows of the revised training build (the one used for the adapter variants above): its thoughts were in English and ran past $2{,}200$ tokens. Rationalisation kept $1{,}147$ of the $1{,}683$ rows.
+\item To train thinking explicitly, we built rationales in the STaR style \cite{star}: Qwen3.5-9B was shown the context, the question \emph{and} the reference, and asked to write the 3--6 Vietnamese sentences of reasoning that lead to it. The reasoning had to name the cited article and could rule out neighbouring ones. The training target is the rationale followed by the reference answer.
+\item Letting the 9B think blindly and keeping traces whose answer cites the right article gave $1$ usable trace out of the $1{,}683$ rows of the revised training build (the one used for the adapter variants above): its thoughts were in English and ran past $2{,}200$ tokens. Rationalisation kept $1{,}147$ of the $1{,}683$ rows.
 \end{enumerate}
 The model trained on these rationales is worse with thinking on ($.585$) and with thinking off ($.605$) than the same PiSSA recipe without rationales ($.641$). Fewer rows explain about $-.01$ of the gap (learning curve above). The rest is a weaker model ($-.036$ with thinking off) plus a further $-.020$ when it actually thinks. A written-out choice of clause does not make the quotation that follows more accurate.
 \begin{table}[H]
@@ -699,13 +698,13 @@ Reported system, MBR-8 & .918 & .681 & .728 & .587 & .652 \\
 %------------------------------------------------------------------------------
 \section{Analysis}\label{sec:analysis}
 \subsection{Where the error is}\label{sec:where}
-For the supervised model (v0) on dev, the score depends mostly on whether the gold \dieu{} is both retrieved and cited:
+For the supervised model (v0) on dev, the score depends mostly on whether the gold article is both retrieved and cited:
 
 \begin{center}
 \small
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Gold \dieu{} & Questions & \rl{}\\
+Gold article & Questions & \rl{}\\
 \midrule
 retrieved and cited & $205$ & $.702$\\
 retrieved, another article cited & $28$ & $.397$\\
@@ -802,10 +801,10 @@ Table~\ref{tab:neg} collects every idea that was tested and not kept, grouped by
 Idea & Result & Why it did not help\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Retrieval}}\\
-Fine-tuned reranker / embedder & \dieu{}@1 $+.12$ / $+.023$; generation $.6325\to.6253$ & Ranking gains do not reach the answer\\
+Fine-tuned reranker / embedder & Article@1 $+.12$ / $+.023$; generation $.6325\to.6253$ & Ranking gains do not reach the answer\\
 Hybrid BM25 + dense & on par after reranking & Lexical recall is far weaker\\
-Other chunkings (5 variants) & \dieu{}@5 $-.023$ to $+.004$ & Per-article chunks are already the natural unit\\
-LLM re-ranking (GLM-5.3, DeepSeek-V4) & \dieu{}@1 $+.14$/$+.10$; \rl{} $+.002$/$0$ & The model does not use a better order\\
+Other chunkings (5 variants) & Article@5 $-.023$ to $+.004$ & Per-article chunks are already the natural unit\\
+LLM re-ranking (GLM-5.3, DeepSeek-V4) & Article@1 $+.14$/$+.10$; \rl{} $+.002$/$0$ & The model does not use a better order\\
 $k{=}10$ passages & $.612$ vs $.633$ (v3b) & Longer context dilutes the gold passage\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Generator}}\\

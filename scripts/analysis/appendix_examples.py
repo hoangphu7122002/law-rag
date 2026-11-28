@@ -65,7 +65,7 @@ def main() -> None:
     tex = []
     for i, r in enumerate(F.pick_by_quantile(rows, a.n), 1):
         e = F.latex_escape
-        tex.append("\\paragraph{Example %d (qid %d) --- \\rl{} %.3f.} Same \\dieu{} as the reference: %s; same law: %s; numbers grounded in sources: %s.\n"
+        tex.append("\\paragraph{Example %d (qid %d) --- \\rl{} %.3f.} Same article as the reference: %s; same law: %s; numbers grounded in sources: %s.\n"
                    "\\begin{quote}\\small\\textbf{Question.} %s\\\\[2pt]\n\\textbf{Ground truth.} %s\\\\[2pt]\n\\textbf{System answer.} %s\\end{quote}\n"
                    % (i, r["qid"], r["rouge"], mark(r["cite"]), mark(r["law"]), "n/a" if r["num"] is None else "%.0f\\%%" % (100 * r["num"]),
                       e(cut(r["question"], 400)), e(cut(r["reference"], 520)), e(cut(r["answer"], 520))))
