@@ -41,7 +41,7 @@ def fake_tool(name, args):
     return ARTICLE if name == "get_article" else "[1] (Luật khác)\nĐiều 9. Nội dung khác"
 
 
-def fake_grade(answer, reference, gold_dieu):
+def fake_grade(answer, reference, gold_article):
     return {"ok": "Điều 5" in answer}
 
 

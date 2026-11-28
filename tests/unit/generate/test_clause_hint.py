@@ -10,13 +10,13 @@ ART17 = ("Thông tư X quy định về bảo hiểm xe\nĐiều 17. Xử phạt
 
 def test_split_units_cuts_an_article_into_numbered_khoan_with_their_items():
     units = split_units(Passage("p1", "50_2024_TT-NHNN", ART17))
-    assert [(u.dieu, u.khoan) for u in units] == [("17", "1"), ("17", "2"), ("17", "3")]
+    assert [(u.article, u.khoan) for u in units] == [("17", "1"), ("17", "2"), ("17", "3")]
     assert "b) xe mô tô." in units[1].text and units[0].doc == "50_2024_TT-NHNN"
 
 
 def test_an_article_without_numbered_khoan_is_one_unit_without_khoan():
     units = split_units(Passage("p", "d", "Điều 5. Tên\nNội dung một đoạn duy nhất."))
-    assert [(u.dieu, u.khoan) for u in units] == [("5", None)]
+    assert [(u.article, u.khoan) for u in units] == [("5", None)]
 
 
 def test_hint_names_the_khoan_whose_words_overlap_the_question_most():

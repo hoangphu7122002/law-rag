@@ -26,13 +26,13 @@ REFUSAL_MARKS = ("chưa tìm thấy", "không tìm thấy", "không đề cập"
 @dataclass(frozen=True)
 class Article:
     law: str      # law key (corpus.keys)
-    dieu: str
+    article: str
     text: str     # starts with the "Điều N." heading
     stem: str = ""
 
     @property
     def key(self) -> str:
-        return f"{self.law}#{self.dieu}"
+        return f"{self.law}#{self.article}"
 
     @property
     def heading(self) -> str:
@@ -72,15 +72,15 @@ def build_pool(dirs, excluded: set, per_law: int = 5, seed: int = 0, focus: set 
             continue
         for f in sorted(d.glob("*.txt")):
             law = stem_key(f.stem)
-            for dieu, body in split_articles(f.read_text(errors="ignore")):
-                a = Article(law, dieu, body, f.stem)
+            for article, body in split_articles(f.read_text(errors="ignore")):
+                a = Article(law, article, body, f.stem)
                 if a.key in excluded or not MIN_CHARS <= len(body) <= MAX_CHARS:
                     continue
-                by_law.setdefault(law, {}).setdefault(dieu, a)
+                by_law.setdefault(law, {}).setdefault(article, a)
     rng = random.Random(f"{seed}-pool")
     pool = []
     for law in sorted(by_law):
-        arts = sorted(by_law[law].values(), key=lambda a: a.dieu)
+        arts = sorted(by_law[law].values(), key=lambda a: a.article)
         rng.shuffle(arts)
         if focus and law in focus:
             pool += arts[:per_law_focus]
@@ -138,7 +138,7 @@ def _items(pattern, n, pool, rng, family_of):
             for l2 in sorted(family_of(l1) & by_law.keys()):
                 if l2 > l1:
                     cands += [(a, b) for a in by_law[l1] for b in by_law[l2]
-                              if a.dieu == b.dieu and _topic_sim(a.heading, b.heading) >= 0.5]
+                              if a.article == b.article and _topic_sim(a.heading, b.heading) >= 0.5]
         rng.shuffle(cands)
         for c in cands[:n]:
             add(list(c))
@@ -192,7 +192,7 @@ def make_prompt(batch: Batch) -> str:
     for it in batch.items:
         body.append(f"### id: {it.iid}")
         for a in it.articles:
-            body.append(f"[Điều {a.dieu} - {law_kind(a.law)} {a.law}]\n{a.text}")
+            body.append(f"[Điều {a.article} - {law_kind(a.law)} {a.law}]\n{a.text}")
         body.append("")
     return head + "\n".join(body)
 
@@ -296,7 +296,7 @@ def mark_done(path, batch_id: str) -> None:
 
 
 def load_eval_filters(processed=Path("data/processed")):
-    """(excluded "law#Dieu" of dev/test gold, normalised dev/test questions, 13-grams of dev/test questions + references).
+    """(excluded "law#Article" of dev/test gold, normalised dev/test questions, 13-grams of dev/test questions + references).
     Filters only: no test text leaves this process."""
     import pandas as pd
 

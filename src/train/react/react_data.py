@@ -15,20 +15,20 @@ def cited(text: str) -> set[str]:
     return set(re.findall(r"[Đđ]iều\s+(\d+[a-zđ]?)", text or ""))
 
 
-def grade(answer: str, reference: str, gold_dieu: set[str]) -> dict:
+def grade(answer: str, reference: str, gold_article: set[str]) -> dict:
     r = rouge_l_score(answer, reference)
-    cites = bool(cited(answer) & set(gold_dieu)) if gold_dieu else True
+    cites = bool(cited(answer) & set(gold_article)) if gold_article else True
     return {"rouge": r, "cites_gold": cites, "ok": r >= ROUGE_OK and cites}
 
 
-def _seen(text: str, gold_dieu: set[str]) -> bool:
-    return any(re.search(rf"[Đđ]iều\s+{re.escape(n)}\b", text or "") for n in gold_dieu)
+def _seen(text: str, gold_article: set[str]) -> bool:
+    return any(re.search(rf"[Đđ]iều\s+{re.escape(n)}\b", text or "") for n in gold_article)
 
 
-def first_bad_step(msgs: list[dict], gold_dieu: set[str]) -> int | None:
+def first_bad_step(msgs: list[dict], gold_article: set[str]) -> int | None:
     """Index of the first assistant message when the gold Điều never reached the model (not in the prompt nor in any tool result),
     else None: retrieval was fine, any remaining error is in the answer itself (graded separately)."""
-    if any(_seen(m["content"], gold_dieu) for m in msgs if m["role"] in ("user", "tool")):
+    if any(_seen(m["content"], gold_article) for m in msgs if m["role"] in ("user", "tool")):
         return None
     return next((i for i, m in enumerate(msgs) if m["role"] == "assistant"), None)
 

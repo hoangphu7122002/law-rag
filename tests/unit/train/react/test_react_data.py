@@ -15,20 +15,20 @@ def msgs(*turns):
     return out
 
 
-def test_grade_scores_the_final_answer_and_checks_the_gold_dieu_is_cited():
+def test_grade_scores_the_final_answer_and_checks_the_gold_article_is_cited():
     ref = "Theo Điều 5 Thông tư 50/2024/TT-NHNN, mức lãi suất là 1%."
     good = grade("Theo Điều 5 Thông tư 50/2024/TT-NHNN, mức lãi suất là 1%.", ref, {"5"})
-    wrong_dieu = grade("Theo Điều 9, mức lãi suất là 1%.", ref, {"5"})
+    wrong_article = grade("Theo Điều 9, mức lãi suất là 1%.", ref, {"5"})
     assert good["ok"] and good["rouge"] > 0.9 and good["cites_gold"]
-    assert not wrong_dieu["ok"] and not wrong_dieu["cites_gold"]
+    assert not wrong_article["ok"] and not wrong_article["cites_gold"]
 
 
-def test_first_bad_step_is_the_first_turn_that_does_not_move_towards_the_gold_dieu():
+def test_first_bad_step_is_the_first_turn_that_does_not_move_towards_the_gold_article():
     # the first assistant turn searches, the tool result lacks the gold Điều, the second turn answers from the wrong context
     traj = msgs(("assistant", "", ("search_law", {"query": "lãi suất"})), ("tool", "[1] (a)\nĐiều 9. Khác"), ("assistant", "Theo Điều 9..."))
-    assert first_bad_step(traj, GOLD_DIEU := {"5"}) == 2          # index in the message list of the answer that never saw the gold Điều
+    assert first_bad_step(traj, GOLD_ARTICLE := {"5"}) == 2          # index in the message list of the answer that never saw the gold Điều
     seen = msgs(("assistant", "", ("get_article", {"law": "50/2024/TT-NHNN", "dieu": 5})), ("tool", "Điều 5. Lãi suất"), ("assistant", "Theo Điều 5..."))
-    assert first_bad_step(seen, GOLD_DIEU) is None                  # the gold Điều reached the model: nothing to fix before the answer
+    assert first_bad_step(seen, GOLD_ARTICLE) is None                  # the gold Điều reached the model: nothing to fix before the answer
 
 
 def test_each_assistant_turn_becomes_one_training_row_with_its_prefix():

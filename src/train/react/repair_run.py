@@ -45,7 +45,7 @@ def select_items(rows, qa, gold_pairs, done=frozenset(), limit=None) -> list[dic
             if bad is None:
                 continue
         seen.add(q)
-        items.append({"qid": q, "messages": msgs, "reference": ref, "gold_dieu": gd, "bad_step": bad,
+        items.append({"qid": q, "messages": msgs, "reference": ref, "gold_article": gd, "bad_step": bad,
                       "request": build_repair_request(msgs, ref, gd, gold_law_of(pairs), bad)})
         if limit and len(items) >= limit:
             break
@@ -109,11 +109,11 @@ def run_repairs(items, teacher, run_tool, out_path, rej_path, batch_size=20, cal
             if rep is None:
                 v = {"ok": False, "reason": "no_output"}
             else:
-                v = verify_repair(rep, it["reference"], it["gold_dieu"], run_tool, grade)
+                v = verify_repair(rep, it["reference"], it["gold_article"], run_tool, grade)
             if v["ok"]:
                 results = [run_tool(a["tool"], {k: x for k, x in a.items() if k != "tool"}) for a in rep["actions"]]
                 msgs = to_messages(it["messages"][:it["bad_step"]], rep, results)
-                g = grade(rep["answer"], it["reference"], it["gold_dieu"])
+                g = grade(rep["answer"], it["reference"], it["gold_article"])
                 _append(out_path, {"qid": it["qid"], "source": "repair", "messages": msgs, "grade": g})
                 acc += 1
             else:

@@ -11,7 +11,7 @@ from pathlib import Path
 import polars as pl
 
 from corpus.gold import GoldSet
-from evaluate.faithfulness import dieu_numbers
+from evaluate.faithfulness import article_numbers
 from evaluate.metrics import normalize_text
 from evaluate.retrieval_eval import RetrievalEval
 
@@ -41,7 +41,7 @@ def main():
                 continue
             pairs = {f"{k}#{a}" for k, a in (RetrievalEval.passage_keys(x) for x in passages.get(p["qid"], [])) if a}
             gn = {int(x.rsplit("#", 1)[1]) for x in g.pairs if x.rsplit("#", 1)[1].isdigit()}
-            if not (set(g.pairs) & pairs and gn & dieu_numbers(p["answer"])):
+            if not (set(g.pairs) & pairs and gn & article_numbers(p["answer"])):
                 continue
             ref = qa[str(p["qid"])]["answer"] or ""
             a, r = normalize_text(p["answer"]).split(), normalize_text(ref).split()

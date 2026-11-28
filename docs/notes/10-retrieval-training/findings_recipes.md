@@ -10,7 +10,7 @@ Status: web search (4 queries) + prior knowledge. Items marked [mem] are from mo
   - lr 5e-6, temp 0.01, group_size 6, 4 epochs.
   - lr 1e-5, temp 0.02, group_size 6, 5 epochs.
 - LM-Cocktail paper (BGE finetune via FlagEmbedding): lr 2e-5, temp 0.02, AdamW, batch 256.
-- [mem] FlagEmbedding example: bge-m3 finetune uses `--query_max_len 512 --passage_max_len 512` (raise to 1024 for long legal Dieu), `--warmup_ratio 0.1`, in-batch negatives + `--negatives_cross_device`, fp16/bf16, gradient checkpointing, deepspeed zero0/1. Large per-device batch matters (in-batch negs): use grad-checkpoint + cross-device negs to reach effective batch 64-256.
+- [mem] FlagEmbedding example: bge-m3 finetune uses `--query_max_len 512 --passage_max_len 512` (raise to 1024 for long legal Article), `--warmup_ratio 0.1`, in-batch negatives + `--negatives_cross_device`, fp16/bf16, gradient checkpointing, deepspeed zero0/1. Large per-device batch matters (in-batch negs): use grad-checkpoint + cross-device negs to reach effective batch 64-256.
 - [mem] Hard negative mining in FlagEmbedding: `hn_mine.py`, sample from rank range 10-210 (skip top-10 to avoid false negatives), `--negative_number 15`. Query-side prefix none for bge-m3.
 - Knowledge distillation option: FlagEmbedding docs use bge-reranker-v2-m3 as teacher scorer on mined hard negatives (pass `pos_scores`/`neg_scores`, `--knowledge_distillation True`).
 - Third-party sentence-transformers fine-tunes of AITeamVN embedding (ALQAC): MultipleNegativesRankingLoss, scale 20, per-device batch 16 x grad-accum 4, 10 epochs, warmup 100 (HF check2207/alqac_VNTeamVN_embedding). Another bge-m3 tune: lr 2e-5, eff. batch 32 on 2 GPUs.
@@ -19,7 +19,7 @@ Status: web search (4 queries) + prior knowledge. Items marked [mem] are from mo
 ## 2. FlagEmbedding reranker (bge-reranker-v2-m3)
 - Search did not surface an official v2-m3 finetune recipe. [mem] FlagEmbedding `reranker` finetune: `--learning_rate 6e-5` for base-sized, `--train_group_size 16`, `--query_max_len 256 --passage_max_len 256`, `--num_train_epochs 1-2`, `--per_device_train_batch_size 2-4`, `--gradient_accumulation_steps`, listwise CE loss over group (1 pos + 15 neg). For a 568M XLM-R-large backbone use a lower lr (1e-5 to 2e-5) [mem, judgment].
 - Data format same as embedder: `{query, pos:[..], neg:[..]}`; negatives = hard negs from the first-stage retriever (top 10-100 minus gold).
-- Rerank pitfalls: false negatives (unlabeled relevant Dieu) hurt; mine from ranks beyond the gold neighborhood or filter with the current reranker score.
+- Rerank pitfalls: false negatives (unlabeled relevant Article) hurt; mine from ranks beyond the gold neighborhood or filter with the current reranker score.
 - AITeamVN Vietnamese_Reranker: bge-reranker-v2-m3 finetuned on ~1.1M triplets (Reranker/Embedding_v2 card). Hyperparameters not on the card.
 
 ## 3. How much data

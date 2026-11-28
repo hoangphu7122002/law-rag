@@ -20,4 +20,4 @@ Date: 2026-11-20. 5 searches + 1 fetch. No repo for the exact assignment found.
 ## Conclusions
 - Highest ROUGE-L found: 0.756 (SCITEPRESS 2025), GPT-4 + Milvus, expert refs. Not comparable to 1.8B base-model assignment.
 - No report of 0.8-0.9 ROUGE-L found anywhere.
-- No public solution for this assignment found; any 0.7-0.9 would likely come from near-copy of retrieved legal text / template-matching refs ("Can cu tai khoan X Dieu Y ... quy dinh ..."), not verified by any source.
+- No public solution for this assignment found; any 0.7-0.9 would likely come from near-copy of retrieved legal text / template-matching refs ("Can cu tai khoan X Article Y ... quy dinh ..."), not verified by any source.

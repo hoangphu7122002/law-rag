@@ -14,8 +14,8 @@ class FakeTools:
         self.calls.append(("search", q))
         return [Passage("p1", "50_2024_TT", "Điều 5. Nội dung", 0.9)]
 
-    def article(self, law, dieu):
-        self.calls.append(("article", law, dieu))
+    def article(self, law, article):
+        self.calls.append(("article", law, article))
         return "Điều 5. Toàn văn"
 
     def related(self, law, hops):
@@ -56,7 +56,7 @@ def test_same_search_is_served_from_cache_so_the_index_is_hit_once():
 
 def test_unknown_article_is_an_empty_string_not_an_error():
     class T(FakeTools):
-        def article(self, law, dieu):
+        def article(self, law, article):
             return ""
     srv, url = start(T())
     try:

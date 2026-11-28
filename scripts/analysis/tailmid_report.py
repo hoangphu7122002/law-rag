@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 
 from corpus.gold import GoldSet
-from evaluate.faithfulness import dieu_numbers
+from evaluate.faithfulness import article_numbers
 from evaluate.retrieval_eval import RetrievalEval
 
 REFUSAL = re.compile(r"(ngữ cảnh[^.]{0,60}(không (đề cập|có thông tin|nêu)|chưa tìm thấy)|chưa tìm thấy quy định|không thể trả lời)", re.I)
@@ -42,7 +42,7 @@ def report(run: Path, gold, qa) -> dict:
             st_ = "gold not in passages"
         else:
             gn = {int(x.rsplit("#", 1)[1]) for x in gp if x.rsplit("#", 1)[1].isdigit()}
-            cited = dieu_numbers(p["answer"])
+            cited = article_numbers(p["answer"])
             if gn & cited:
                 st_ = "retrieved and cited"
             else:

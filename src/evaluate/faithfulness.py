@@ -7,13 +7,13 @@ import re
 
 from evaluate.metrics import normalize_text
 
-DIEU = re.compile(r"điều\s+(\d+)", re.I)
+ARTICLE = re.compile(r"điều\s+(\d+)", re.I)
 LAW = re.compile(r"\b\d+/\d{4}/[\wĐđ\-]+", re.I)
 NUM = re.compile(r"\d[\d.,]*\d|\d")
 
 
-def dieu_numbers(text: str) -> set[int]:
-    return {int(n) for n in DIEU.findall(text)}
+def article_numbers(text: str) -> set[int]:
+    return {int(n) for n in ARTICLE.findall(text)}
 
 
 def law_ids(text: str) -> set[str]:
@@ -22,8 +22,8 @@ def law_ids(text: str) -> set[str]:
 
 def citation_match(answer: str, reference: str) -> bool | None:
     """Every article number the reference cites also appears in the answer (None when the reference cites no article)."""
-    want = dieu_numbers(reference)
-    return None if not want else want <= dieu_numbers(answer)
+    want = article_numbers(reference)
+    return None if not want else want <= article_numbers(answer)
 
 
 def law_match(answer: str, reference: str) -> bool | None:

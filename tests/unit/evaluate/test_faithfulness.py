@@ -1,11 +1,11 @@
-from evaluate.faithfulness import (citation_match, dieu_numbers, latex_escape, law_ids, law_match, ngram_fidelity, number_grounding,
+from evaluate.faithfulness import (citation_match, article_numbers, latex_escape, law_ids, law_match, ngram_fidelity, number_grounding,
                                    numbers, pick_by_quantile)
 
 REF = "Căn cứ tại khoản 2 Điều 17 Thông tư 50/2024/TT-NHNN quy định mức phạt 1.000.000 đồng."
 
 
 def test_articles_and_law_ids_are_extracted():
-    assert dieu_numbers("Theo Điều 6 và điều 17 khoản 2") == {6, 17}
+    assert article_numbers("Theo Điều 6 và điều 17 khoản 2") == {6, 17}
     assert law_ids("Nghị định 100/2019/NĐ-CP sửa đổi bởi 123/2021/NĐ-CP") == {"100/2019/nđ-cp", "123/2021/nđ-cp"}
 
 

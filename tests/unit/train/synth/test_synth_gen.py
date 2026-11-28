@@ -11,8 +11,8 @@ ART = ("Điều 5. Quy định về mức phạt tiền\n1. Tổ chức vi phạ
        "2. Cá nhân vi phạm bị phạt bằng một nửa mức phạt đối với tổ chức theo quy định tại khoản 1 Điều này. ") * 2
 
 
-def art(law="1/2020/TT-A", dieu="5", text=ART):
-    return sg.Article(law=law, dieu=dieu, text=text, stem=law)
+def art(law="1/2020/TT-A", article="5", text=ART):
+    return sg.Article(law=law, article=article, text=text, stem=law)
 
 
 def test_split_articles():
@@ -48,7 +48,7 @@ def pool(n_laws=4, per=4):
     out = []
     for i in range(n_laws):
         for j in range(1, per + 1):
-            out.append(art(law=f"{i}/2020/TT-L{i}", dieu=str(j), text=ART))
+            out.append(art(law=f"{i}/2020/TT-L{i}", article=str(j), text=ART))
     return out
 
 
@@ -79,7 +79,7 @@ def test_version_family_needs_same_number_and_topic():
     mix = dict(version_family=100)
     batches = sg.plan([a, b, c], 5, mix, 1, 10, family_of=fam)
     its = [it for bt in batches for it in bt.items]
-    assert its and all({x.dieu for x in it.articles} == {"5"} and len({x.law for x in it.articles}) == 2 for it in its)
+    assert its and all({x.article for x in it.articles} == {"5"} and len({x.law for x in it.articles}) == 2 for it in its)
 
 
 def test_prompt_has_sources_and_template_no_test_text():
@@ -92,7 +92,7 @@ def test_prompt_has_sources_and_template_no_test_text():
 
 
 def good_answer(a):
-    return f"Căn cứ theo Điều {a.dieu} Thông tư {a.law} quy định về mức phạt tiền như sau:\n" + a.text.split("\n", 1)[1]
+    return f"Căn cứ theo Điều {a.article} Thông tư {a.law} quy định về mức phạt tiền như sau:\n" + a.text.split("\n", 1)[1]
 
 
 Q = "Theo quy định hiện hành, tổ chức không niêm yết công khai biểu phí dịch vụ thì bị xử phạt như thế nào?"

@@ -11,11 +11,11 @@ from corpus.keys import law_key, stem_key
 from evaluate.retrieval_eval import HEADING
 
 FLAG_PATTERNS = {"phu_luc": r"phụ lục", "mau_bieu": r"\bmẫu\b|biểu mẫu", "thong_bao": r"thông báo", "du_thao": r"dự thảo"}
-MAX_LAWS, MAX_DIEU = 6, 6
+MAX_LAWS, MAX_ARTICLE = 6, 6
 
 
 def _titles(text: str) -> dict[str, str]:
-    """{Dieu: heading} of the headings found in one passage."""
+    """{Article: heading} of the headings found in one passage."""
     return {m.group(1): re.sub(r"\s+", " ", text[m.end():].split("\n", 1)[0]).strip()[:60]
             for m in re.finditer(r"(?m)^\s*Điều\s+(\d+[a-zđ]?)\s*[.:]", text)}
 
@@ -70,8 +70,8 @@ def retrieval_profile(qp: dict, passages, kg=None, toc=None, rng=None, shuffle: 
     for i, k in enumerate(order[:MAX_LAWS], 1):
         doc = info[k][0]
         bits = [doc.get("status") or "hiệu lực không rõ"] + ([f"hiệu lực từ {doc['eff_from']}"] if doc.get("eff_from") else [])
-        dieu = [f"Điều {n} ({h})" if h else f"Điều {n}" for n, h in list(laws[k]["dieu"].items())[:MAX_DIEU]]
-        lines.append(f"{i}. {k} - {laws[k]['title']} - {', '.join(bits)}" + (f"\n   đã lấy: {'; '.join(dieu)}" if dieu else ""))
+        article = [f"Điều {n} ({h})" if h else f"Điều {n}" for n, h in list(laws[k]["dieu"].items())[:MAX_ARTICLE]]
+        lines.append(f"{i}. {k} - {laws[k]['title']} - {', '.join(bits)}" + (f"\n   đã lấy: {'; '.join(article)}" if article else ""))
         if toc is not None and (t := toc(k)):
             lines.append("   mục lục: " + ", ".join(f"Đ{n}" for n, _ in t[:40]))
     fams = [s for s in signals if s["kind"] == "same_family"]

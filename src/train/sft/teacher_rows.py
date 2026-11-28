@@ -10,12 +10,12 @@ import json
 from pathlib import Path
 
 
-def select_teacher_rows(runs: list[dict], reference_of, gold_dieu_of, grade, exclude_copy: bool = True) -> list[dict]:
+def select_teacher_rows(runs: list[dict], reference_of, gold_article_of, grade, exclude_copy: bool = True) -> list[dict]:
     best: dict = {}
     for run in runs:
         for qid, answer in run.items():
             ref = reference_of(qid)
-            g = grade(answer, ref, gold_dieu_of(qid))
+            g = grade(answer, ref, gold_article_of(qid))
             if not g["ok"] or (exclude_copy and (answer.strip() == (ref or "").strip() or g["rouge"] >= 0.98)):
                 continue
             if qid not in best or g["rouge"] > best[qid][0]:
@@ -26,7 +26,7 @@ def select_teacher_rows(runs: list[dict], reference_of, gold_dieu_of, grade, exc
 def main() -> None:
     import polars as pl
 
-    from train.react.react_build import gold_dieu
+    from train.react.react_build import gold_article
     from train.react.react_data import grade
 
     ap = argparse.ArgumentParser()
@@ -34,7 +34,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     ref = {r["qid"]: r["answer"] for r in pl.read_parquet("data/processed/qa.parquet").iter_rows(named=True)}
-    gold = {r["qid"]: gold_dieu(r["pairs"]) for r in pl.read_parquet("data/processed/gold.parquet").iter_rows(named=True)}
+    gold = {r["qid"]: gold_article(r["pairs"]) for r in pl.read_parquet("data/processed/gold.parquet").iter_rows(named=True)}
     runs = []
     for f in a.runs:
         rows = [json.loads(line) for line in Path(f).read_text().splitlines() if line.strip()]

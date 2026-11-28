@@ -4,7 +4,7 @@ every run (and every worker thread of a run) calls it over HTTP, so a 10-15 GB d
     PYTHONPATH=src python -m generate.tools_service --exp configs/exp/A7_react.yaml --port 8300
     ... --set generate.tools_url=http://localhost:8300       # the agent then uses RemoteTools instead of building its own index
 
-Endpoints (POST JSON): /search_law {query} -> [passage]; /article {law, dieu} -> {text}; /related {law, hops} -> [..]|null; /web {query} -> [..].
+Endpoints (POST JSON): /search_law {query} -> [passage]; /article {law, article} -> {text}; /related {law, hops} -> [..]|null; /web {query} -> [..].
 search_law results are cached by query (trajectory sampling repeats the same queries a lot)."""
 import argparse
 import json
@@ -68,8 +68,8 @@ class RemoteTools:
     def search_law(self, query: str) -> list[Passage]:
         return [Passage(**p) for p in self._post("/search_law", {"query": query})]
 
-    def article(self, law: str, dieu: int) -> str:
-        return self._post("/article", {"law": law, "dieu": dieu})["text"]
+    def article(self, law: str, article: int) -> str:
+        return self._post("/article", {"law": law, "dieu": article})["text"]
 
     def related(self, law: str, hops: int):
         return self._post("/related", {"law": law, "hops": hops})

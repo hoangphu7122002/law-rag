@@ -28,13 +28,13 @@ class Topic:
 POOL = [P("a", "10_2020_NĐ", 1, "thuế"), P("b", "10_2020_NĐ", 2, "phí"), P("c", "20_2021_TT", 3, "đất"), P("d", "20_2021_TT", 4, "nước")]
 
 
-def test_a_perfect_embedder_puts_the_gold_dieu_first():
+def test_a_perfect_embedder_puts_the_gold_article_first():
     bench = EmbedBench(POOL, queries={1: "thuế là gì", 2: "đất đai"}, gold={1: {"10/2020/NĐ#1"}, 2: {"20/2021/TT#3"}})
     m = bench.run(Topic(["thuế", "phí", "đất", "nước"]))
     assert (m["art@1"], m["art@5"], m["mrr"]) == (1.0, 1.0, 1.0)
 
 
-def test_a_wrong_embedder_scores_by_the_rank_of_the_gold_dieu():
+def test_a_wrong_embedder_scores_by_the_rank_of_the_gold_article():
     bench = EmbedBench(POOL, queries={1: "phí"}, gold={1: {"10/2020/NĐ#1"}})      # query matches Điều 2, gold is Điều 1 (ties after it)
     m = bench.run(Topic(["thuế", "phí", "đất", "nước"]))
     assert m["art@1"] == 0.0 and 0.0 < m["mrr"] < 1.0 and m["art@5"] == 1.0
@@ -229,7 +229,7 @@ def test_queries_can_use_a_different_embedder_than_documents_for_query_only_tuni
     assert query_emb.calls and all(len(call) == 1 or call[0] == "thuế là gì" for call in query_emb.calls)
 
 
-def test_a_run_reports_the_rank_of_the_gold_dieu_per_question():
+def test_a_run_reports_the_rank_of_the_gold_article_per_question():
     bench = EmbedBench(POOL, queries={1: "thuế là gì", 2: "phí"}, gold={1: {"10/2020/NĐ#1"}, 2: {"20/2021/TT#3"}})
     ranks = bench.run(Topic(["thuế", "phí", "đất", "nước"]))["ranks"]
     assert ranks[1] == 1 and ranks[2] > 1

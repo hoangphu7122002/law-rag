@@ -47,7 +47,7 @@ def _rate(xs):
     return sum(xs) / len(xs) if xs else 0.0
 
 
-def _summary(rows, reference_of, gold_dieu_of, grade) -> dict:
+def _summary(rows, reference_of, gold_article_of, grade) -> dict:
     n = len(rows)
     out = {"n": n}
     if not n:
@@ -58,7 +58,7 @@ def _summary(rows, reference_of, gold_dieu_of, grade) -> dict:
     for r in rows:
         m, qid = r["messages"], r["qid"]
         k = n_tool_calls(m)
-        gd = gold_dieu_of(qid) or set()
+        gd = gold_article_of(qid) or set()
         ans = _answer(m)
         calls.append(k)
         done.append(ans is not None)
@@ -95,19 +95,19 @@ def _by_group(rows, group_of):
     return g
 
 
-def summarize(rows, reference_of, gold_dieu_of, grade, group_of=None) -> dict:
-    """Overall summary; with group_of(qid) also 'groups': {label: summary}. reference_of / gold_dieu_of: callables qid -> value."""
+def summarize(rows, reference_of, gold_article_of, grade, group_of=None) -> dict:
+    """Overall summary; with group_of(qid) also 'groups': {label: summary}. reference_of / gold_article_of: callables qid -> value."""
     ref = reference_of if callable(reference_of) else reference_of.__getitem__
-    gd = gold_dieu_of if callable(gold_dieu_of) else (lambda q, d=gold_dieu_of: d.get(q))
+    gd = gold_article_of if callable(gold_article_of) else (lambda q, d=gold_article_of: d.get(q))
     s = _summary(rows, ref, gd, grade)
     if group_of:
         s["groups"] = {k: _summary(v, ref, gd, grade) for k, v in sorted(_by_group(rows, group_of).items(), key=lambda kv: str(kv[0]))}
     return s
 
 
-def coverage(rows, reference_of, gold_dieu_of, grade, group_of=None) -> dict:
+def coverage(rows, reference_of, gold_article_of, grade, group_of=None) -> dict:
     """Share of questions with at least one good trajectory: {'all': x, group: y}."""
-    s = summarize(rows, reference_of, gold_dieu_of, grade, group_of)
+    s = summarize(rows, reference_of, gold_article_of, grade, group_of)
     out = {"all": s.get("coverage", 0.0)}
     out.update({k: v.get("coverage", 0.0) for k, v in s.get("groups", {}).items()})
     return out

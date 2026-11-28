@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 REFUSAL = ("dựa trên các ngữ cảnh", "các ngữ cảnh được cung cấp không", "ngữ cảnh được cung cấp không", "trong các ngữ cảnh")
-DIEU = re.compile(r"điều\s+(\d+)", re.I)
+ARTICLE = re.compile(r"điều\s+(\d+)", re.I)
 
 
 def load_metrics():
@@ -54,9 +54,9 @@ def score(pred: str, ref: str, prompt: str, length_pen: bool = True, cos: float 
     if is_refusal(p):
         return 0.0
     cite = 1.0
-    want = set(DIEU.findall(ref))
+    want = set(ARTICLE.findall(ref))
     if want:
-        cite = len(want & set(DIEU.findall(p))) / len(want)
+        cite = len(want & set(ARTICLE.findall(p))) / len(want)
     rest = (1.0 - cite_weight) / 0.8      # the other terms keep their proportions; cite_weight 0.2 is the original reward
     if cos is None:
         r = rest * (0.6 * M.rouge_l_score(p, ref) + 0.2 * M.token_overlap_score(p, ref)) + cite_weight * cite

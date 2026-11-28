@@ -67,13 +67,13 @@ def copy_share(answer: str, reference: str, n: int = NGRAM) -> float:
     return sum(g in ref for g in grams) / len(grams)
 
 
-def verify_repair(repair, reference: str, gold_dieu: set[str], run_tool, grade, max_copy: float = 0.5) -> dict:
+def verify_repair(repair, reference: str, gold_article: set[str], run_tool, grade, max_copy: float = 0.5) -> dict:
     if not _valid_repair(repair):
         return {"ok": False, "reason": "invalid"}
     results = [run_tool(a["tool"], {k: v for k, v in a.items() if k != "tool"}) for a in repair["actions"]]
-    if not any(re.search(rf"[Đđ]iều\s+{re.escape(n)}\b", t or "") for t in results for n in gold_dieu):
+    if not any(re.search(rf"[Đđ]iều\s+{re.escape(n)}\b", t or "") for t in results for n in gold_article):
         return {"ok": False, "reason": "gold_not_retrieved"}
-    if not grade(repair["answer"], reference, gold_dieu)["ok"]:
+    if not grade(repair["answer"], reference, gold_article)["ok"]:
         return {"ok": False, "reason": "answer_not_ok"}
     if copy_share(repair["answer"], reference) > max_copy:
         return {"ok": False, "reason": "copies_reference"}
@@ -91,12 +91,12 @@ def _render(m: dict) -> str:
     return f"[{m['role']}] {(m.get('content') or '')[:TOOL_CHARS]}" + (f" gọi: {calls}" if calls else "")
 
 
-def build_repair_request(messages: list[dict], reference: str, gold_dieu: set[str], gold_law: str, bad_step: int) -> str:
+def build_repair_request(messages: list[dict], reference: str, gold_article: set[str], gold_law: str, bad_step: int) -> str:
     question = next((m["content"] for m in messages if m["role"] == "user"), "")
     prefix = "\n".join(_render(m) for m in messages[:bad_step] if m["role"] != "system")
-    dieu = ", ".join(f"Điều {n}" for n in sorted(gold_dieu))
+    article = ", ".join(f"Điều {n}" for n in sorted(gold_article))
     return (f"Câu hỏi: {question}\n\nHội thoại của học viên cho tới bước sai:\n{prefix}\n\n"
-            f"Căn cứ đúng: {dieu} của văn bản {gold_law}.\nĐáp án tham chiếu của khóa học: {reference}\n\n"
+            f"Căn cứ đúng: {article} của văn bản {gold_law}.\nĐáp án tham chiếu của khóa học: {reference}\n\n"
             f"Hãy viết các bước TIẾP THEO đã sửa: tối đa {MAX_ACTIONS} lời gọi công cụ (search_law(query), get_article(law, dieu)) để lấy đúng căn cứ, "
             "rồi câu trả lời cuối theo dạng 'Căn cứ Điều X ... quy định ...'. Không chép nguyên văn đáp án tham chiếu. "
             f"Chỉ trả về JSON nghiêm ngặt: {SCHEMA}")

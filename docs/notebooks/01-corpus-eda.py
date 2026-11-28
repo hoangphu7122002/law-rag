@@ -32,7 +32,7 @@ REL_HEADERS = {  # trailing metadata blocks, ASCII as written in the files
     "Van ban lien quan ngon ngu": "translation",
 }
 REL_RE = re.compile(r"^(" + "|".join(REL_HEADERS) + r"):\s*$", re.M)
-DIEU_RE = re.compile(r"(?:^|\n)\s*Điều\s+\d+\s*[.:]", re.M)
+ARTICLE_RE = re.compile(r"(?:^|\n)\s*Điều\s+\d+\s*[.:]", re.M)
 CHUONG_RE = re.compile(r"(?:^|\n)\s*Chương\s+[IVXLC\d]+", re.M)
 NUMBER_RE = re.compile(r"Số\s*:\s*([0-9A-Za-zĐđ/_.\-–]+)")
 YEAR_RE = re.compile(r"ngày\s+\d{1,2}\s+tháng\s+\d{1,2}\s+năm\s+((?:19|20)\d{2})")
@@ -83,7 +83,7 @@ def parse(path: Path) -> dict:
         "level": issuer_level(issuer),
         "number": num.group(1) if num else "",
         "year": int(year.group(1)) if year else None,
-        "dieu": len(DIEU_RE.findall(body)),
+        "dieu": len(ARTICLE_RE.findall(body)),
         "chuong": len(CHUONG_RE.findall(body)),
         "noi_nhan_tail": len(body) - noi_nhan if noi_nhan > 0 else 0,
         "rel_total": sum(rels.values()),
@@ -154,13 +154,13 @@ def main() -> None:
             bar(dec, "from", "len", "Documents per 5-year bin", "corpus-year.png", horizontal=False), ""]
 
     # 4. structure + noise
-    has_dieu = int((docs["dieu"] > 0).sum())
+    has_article = int((docs["dieu"] > 0).sum())
     out += ["## 4. Structure and noise", "",
             md_table(pl.DataFrame({
                 "metric": ["docs with ≥1 Điều", "docs with Chương", "Điều total", "Điều / doc (median, docs with Điều)",
                            "docs with 'Nơi nhận' block", "chars after 'Nơi nhận' (median)",
                            "exact duplicate bodies (extra copies)", "file names ending _1.._9 (variants)"],
-                "value": [has_dieu, int((docs["chuong"] > 0).sum()), int(docs["dieu"].sum()),
+                "value": [has_article, int((docs["chuong"] > 0).sum()), int(docs["dieu"].sum()),
                           int(docs.filter(pl.col("dieu") > 0)["dieu"].median()), int((docs["noi_nhan_tail"] > 0).sum()),
                           int(docs.filter(pl.col("noi_nhan_tail") > 0)["noi_nhan_tail"].median()),
                           n - docs["hash"].n_unique(), int(docs["file"].str.contains(r"_\d\.txt$").sum())]})), "",

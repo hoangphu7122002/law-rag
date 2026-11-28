@@ -1,7 +1,7 @@
 from llama_index.core import Document
 from llama_index.core.schema import MetadataMode
 
-from corpus import DieuNodeParser, LawCleaner
+from corpus import ArticleNodeParser, LawCleaner
 
 COURSE = """ỦY BAN NHÂN DÂN
  TỈNH AN GIANG
@@ -93,7 +93,7 @@ def test_web_folders_first_line_is_title():
 def test_transform_title_in_embed_and_llm_text_only():
     doc = Document(text=COURSE, id_="x", metadata={"doc": "x", "source": "corpus"})
     [clean] = LawCleaner()([doc])
-    nodes = DieuNodeParser(max_chars=2000)([clean])
+    nodes = ArticleNodeParser(max_chars=2000)([clean])
     assert len(nodes) >= 3
     for mode in (MetadataMode.EMBED, MetadataMode.LLM):
         text = nodes[0].get_content(metadata_mode=mode)

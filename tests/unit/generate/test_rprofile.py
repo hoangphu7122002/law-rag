@@ -6,8 +6,8 @@ from kg import KG
 from records import Passage
 
 
-def P(doc, dieu, title="Quy định về cho vay", body="nội dung", score=1.0):
-    return Passage(pid=f"{doc}#{dieu}", doc=doc, text=f"{title}\nĐiều {dieu}. Tiêu đề điều {dieu}\n{body}", score=score)
+def P(doc, article, title="Quy định về cho vay", body="nội dung", score=1.0):
+    return Passage(pid=f"{doc}#{article}", doc=doc, text=f"{title}\nĐiều {article}. Tiêu đề điều {article}\n{body}", score=score)
 
 
 def make_kg():
@@ -19,7 +19,7 @@ def make_kg():
     return kg
 
 
-def test_lists_top_laws_in_rank_order_with_dieu_and_status():
+def test_lists_top_laws_in_rank_order_with_article_and_status():
     ps = [P("06_2023_TT-NHNN", "1"), P("39_2016_TT-NHNN", "8"), P("39_2016_TT-NHNN", "9")]
     text, sig = retrieval_profile(question_profile("Cho vay là gì?"), ps, make_kg())
     assert text.index("06/2023/TT-NHNN") < text.index("39/2016/TT-NHNN")

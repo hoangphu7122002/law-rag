@@ -8,7 +8,7 @@ Run from the repo root: `PYTHONPATH=src python scripts/analysis/<file>.py ...` (
 |---|---|
 | `appendix_examples.py` | Automatic checks + worked examples of one run, for the report appendix. |
 | `cascade_stats.py` | Cascade: MBR only for the least confident share of questions, greedy for the rest. |
-| `cite_stats.py` | How much does a wrong cited Dieu cost? Splits rows by whether the prediction cites the same "Điều N" as the reference. |
+| `cite_stats.py` | How much does a wrong cited Article cost? Splits rows by whether the prediction cites the same "Điều N" as the reference. |
 | `diag_cited_group.py` | Why is ROUGE-L only ~.71 when the model cites the right Điều? Precision/recall of the LCS, length ratio and khoản agreement inside the 'retrieved and cited' group. |
 | `diag_coverage.py` | Does the context (retrieved chunks) contain what the reference quotes? Reference 4-gram coverage by (a) the context, (b) the full gold articles (upper bound), |
 | `expand_full_article_caches.py` | Retrieval caches whose passages are FULL Điều instead of chunks (no index, no GPU): the quick end-to-end test of 'do not cut long articles'. |

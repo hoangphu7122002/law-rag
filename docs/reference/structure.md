@@ -10,7 +10,7 @@ Experiment.execute()                     ▼
   Retrieval.run(questions) ──── cache: data/cache/retrieval/<retrieval_key>.jsonl
       └─ RetrieverFactory ─► LlamaIndex retriever (dense | bm25 | hybrid) [+ reranker]
             └─ IndexStore ─── cache: data/index/<chunk>__<index_key>/ (docstore.json, faiss/)
-                  └─ CorpusReader ─► Chunker (LangChain recursive | DieuNodeParser)
+                  └─ CorpusReader ─► Chunker (LangChain recursive | ArticleNodeParser)
   RAGPipeline.answer(question, passages) ─► Generator ─► Prompt + OpenAILike (vLLM / mlx / Modal)
       │                     └─ optional: shots · MBR (+ gate) · ReactGenerator (tools: search_law, get_article, kg_related, web_search)
       └─ Run.append_prediction ─► data/runs/<exp>__<run_key>/predictions.jsonl  (rerun = resume)
@@ -28,7 +28,7 @@ Experiment.execute()                     ▼
 | `DevSets` | `corpus/devsets.py` | test-like dev subsets (no Điều / 13-gram shared with train) | decontam |
 | `Decontam`, `GoldSet`, `law_key` | `corpus/decontam.py`, `gold.py`, `keys.py` | test decontamination of every training set; gold (law, Điều) per question; comparable law keys | — |
 | `CorpusReader`, vbpl, `LuatVietnam`, `Citations` | `corpus/sources/` | law files, vbpl.vn dataset, luatvietnam.vn crawl, cited-document table | LlamaIndex, polars |
-| `DieuNodeParser(NodeParser)`, cleaner, dedup | `corpus/ingest/` | one node per Điều; boilerplate removal; document dedup | LlamaIndex |
+| `ArticleNodeParser(NodeParser)`, cleaner, dedup | `corpus/ingest/` | one node per Điều; boilerplate removal; document dedup | LlamaIndex |
 | `Chunker` | `index/chunker.py` | picks the node parser | LlamaIndex, LangChain splitter |
 | `IndexStore` | `index/store.py` | nodes + FAISS index cache | LlamaIndex, FAISS, HF / vLLM embeddings |
 | `RetrieverFactory` | `retrieve/factory.py` | `retrieve.kind` → retriever; reranker (local or vLLM) | LlamaIndex BM25 / QueryFusion / SBERT rerank |
