@@ -34,7 +34,7 @@ class SFTData:
                  refuse: float = 0.0, seed: int = 20261031,
                  shuffle: float = 0.0, all_gold: bool = False, drop_gold_p: float = 0.0,
                  guarantee: bool = False, extra: str = "", teacher: str = "", max_tokens: int = 0, limit: int = 0, full_gold_articles: bool = False,
-                 hint=None):
+                 hint=None, clause_context: int = 0, clause_pick=None):
         """k_range=(5, 10): each row gets the reranked top-k with k drawn per row (the model sees varied context sizes).
         oracle=p: when the gold Điều is missing from that top-k, with probability p a gold passage (found in the dense
         top-`candidates`) replaces a random slot below the first (RAFT); the rest stay as retrieved (= the test case)."""
@@ -53,7 +53,23 @@ class SFTData:
             raise ValueError("guarantee and drop_gold are contradictory")
         self.hint = hint   # generate.clause_pick.ClausePick: each row's prompt gets the clause hint of its OWN context (as at inference)
         self._hints: dict = {}
+        # khoản-only context (option A): each row's articles are replaced by their top `clause_context` khoản units
+        # (title + Điều heading + khoản) ranked by the reranker; the same transform as Generator's `contexts` file
+        self.clause_context, self.clause_pick = clause_context, clause_pick
         self.out = OUT / name
+
+    def clause_ctx(self, question: str, ctx: list) -> list:
+        if not self.clause_context:
+            return ctx
+        from generate.clause_pick import clause_units
+        from records import Passage
+
+        units = clause_units(ctx)
+        if not units:
+            return ctx
+        scores = self.clause_pick.score(question, units)
+        ranked = [u for _, u in sorted(zip(scores, units), key=lambda x: -x[0])][: self.clause_context]
+        return [Passage(f"c{i}", "", u) for i, u in enumerate(ranked)]
 
     def hint_for(self, question: str, ctx: list) -> str:
         if self.hint is None:
@@ -85,7 +101,8 @@ class SFTData:
         report |= {"splits": list(self.splits), "model": self.cfg.generate.model, "prompt": self.cfg.generate.prompt,
                    "retrieval_key": self.cfg.retrieval_key(), "k": self.cfg.retrieve.k, "k_range": self.k_range,
                    "guarantee": self.guarantee, "full_gold": self.full_gold, "max_tokens": self.max_tokens, "extra": self.extra, "teacher": self.teacher, "oracle": self.oracle, "shots": self.shots, "refuse": self.refuse, "shuffle": self.shuffle, "all_gold": self.all_gold, "drop_gold": self.drop_gold_p, "gold_in_context": self.stats,
-                   "hint_threshold": getattr(self.hint, "threshold", None), "hinted_rows": sum(bool(h) for h in self._hints.values())}
+                   "hint_threshold": getattr(self.hint, "threshold", None), "hinted_rows": sum(bool(h) for h in self._hints.values()),
+                   "clause_context": self.clause_context}
         Decontam.save(report, self.out / "report.json")
         print(f"sft data: {len(kept)} train rows, {report.get('val', {}).get('kept', 0)} val rows -> {self.out}")
         return self.out
@@ -160,6 +177,7 @@ class SFTData:
                 if train:
                     ctx = maybe_shuffle(ctx, self.shuffle, self.rng)
                 avoid = frozenset(g.pairs) if g else frozenset()
+                ctx = self.clause_ctx(q.text, ctx)
                 row = fitted(q, ctx, q.answer, avoid, lambda p: has([p]))
                 if row is None:
                     skipped["too_long"] += 1
@@ -171,6 +189,7 @@ class SFTData:
                     og = ev.gold.get(other.qid)
                     if og and g and og.docs and g.docs and not (og.docs & g.docs):
                         octx = list(top[other.qid][: self.rng.randint(*kr)] if kr else top[other.qid])
+                        octx = self.clause_ctx(q.text, octx)
                         rrow = fitted(q, octx, self.rng.choice(REFUSALS).format(q=q.text.strip()), avoid, lambda p: False)
                         if rrow is not None:
                             f.write(json.dumps(rrow, ensure_ascii=False) + "\n")
