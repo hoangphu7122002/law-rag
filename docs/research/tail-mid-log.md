@@ -204,3 +204,13 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Contexts hints_v4/ctx_n{3,5,10}: top-N khoản units of the top-10 Điều, ranked by crr_s0 (new `sft-data --clause-model`).
 - GPU0: SFT q35_v3a (v3b recipe, `--clause-context 10 --clause-model data/models/crr_s0`) → eval dev with ctx_n10, ctx_n5.
 - GPU1: raw Qwen3.5-2B with ctx_n3 / n5 / n10 (baseline a8bdce48 .4426).
+
+### 22:06 — raw option A with crr_s0 khoản ranking (vs raw a8bdce48 .4426)
+
+| ctx | ROUGE-L | diff [95% CI] |
+|---|---|---|
+| n3 (b0f1f261) | .4238 | −.019 [−.037, −.000] |
+| n5 (6a585a35) | .4293 | −.013 [−.031, +.005] n.s. |
+| n10 (39a736bd) | .4135 | −.029 [−.045, −.014] |
+
+- A on the raw model still loses at every N, even with the better reranker; n5 least bad. v3a SFT training (63/318 steps at 22:06, ETA ~22:55).
