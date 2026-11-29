@@ -263,3 +263,15 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Clause-forced prefixes add little beyond samples (+.015 on top of samples). Most of the headroom is extent (where the quote stops), not which khoản.
 
 **Scorer ("decision model")**: Qwen3.5-0.8B + LoRA r16 + linear head on the last token of prompt+candidate, ListNet over each group (target softmax(ROUGE/.05)). Train data: pref_dpoa2 (1452 q → ~86% kept after dropping flat groups, 10% q holdout). scorer_a = pref_dpoa2 (GPU1, 290 steps); scorer_b = + pref_Vp3 (GPU0, 593 steps). Started 08:25, ~15 s/step.
+
+## 11-29 09:15 scorer v1 not learning; feature ranker = MBR
+
+- scorer_a/b (0.8B LoRA, ListNet): loss flat at ~2.0 after 150 steps (uniform-score loss 1.95, floor = target entropy 1.48) → not learning. scorer_b stopped; GPU0 runs an overfit sanity check (≈34 groups × 10 epochs) to tell a pipeline bug from a hard signal.
+- Cheap decision-model baseline (GBM on hand features of context + candidate + other candidates; trained on pref_dpoa2 train groups, dev 300):
+
+| pool | greedy | feature ranker | MBR | oracle | ranker − greedy | ranker − MBR |
+|---|---|---|---|---|---|---|
+| greedy + 7 samples | .6637 | .6722 | .6713 | .7444 | +.009 [−.002,+.019] | +.001 [−.006,+.008] |
+| all 11 (+3 clause-forced) | .6637 | .6707 | .6731 | .7588 | +.007 [−.004,+.019] | −.002 [−.010,+.006] |
+
+- Top features: agreement with other candidates (MBR gap .37), relative length (.15). Context-copy and khoản/điểm counts carry little. The ranker rediscovers MBR; the ~.08 oracle gap is not visible from surface features.

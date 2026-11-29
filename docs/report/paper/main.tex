@@ -790,6 +790,43 @@ Answers whose numbers are all grounded & .880 & --\\
 \end{tabular}
 \end{table}
 
+\subsection{Choosing the clause}\label{sec:clause}
+Section~\ref{sec:where} places much of the remaining error in which clause (\textit{khoản}) is quoted. We tested this directly (dev only, $n{=}300$, paired bootstrap).
+
+\paragraph{A clause reranker.} Each retrieved article is cut into clause units. A unit is the document title, the article heading and one clause. The Vietnamese cross-encoder reranker is fine-tuned on training questions whose reference names its clause (``\textit{khoản $k$ Điều $n$}''), with twin articles resolved by the gold document. On the $125$ dev questions with such a label whose clause is in the context, top-1 accuracy rises from $49\%$ to $69\%$ ($65\%\to82\%$ on the more confident half).
+
+\paragraph{Clause hint (full articles kept).} The top unit is added to the prompt as a ``most relevant clause'' line when its score is above the dev median ($150$ of $300$ questions). Table~\ref{tab:clause} shows the result. The hint helps the raw model ($+.034$) but not the fine-tuned ones, and training with the hint in the prompt is worse than training without it.
+
+\paragraph{Clause-only context.} Replacing the five articles by their top-$N$ clause units loses at every $N$, before and after training (Table~\ref{tab:clause}).
+
+\begin{table}[H]
+\centering
+\caption{Clause experiments, greedy dev \rl{}, $2$ shots. The hint uses the fine-tuned clause reranker. ``v3b'' is the supervised recipe retrained once ($.629$). Intervals are paired $95\%$ bootstrap.}\label{tab:clause}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Model & Without & With clause hint & Difference\\
+\midrule
+Raw Qwen3.5-2B & .443 & .476 & $+.034$ \ci{+.021}{+.046}\\
+SFT v3b & .629 & .638 & $+.009$ \ci{-.004}{+.022}\\
+SFT v3b trained with hints & .620 & .630 & below v3b in both columns\\
+Final system (DPO round~2) & .664 & .666 & $+.002$ \ci{-.009}{+.014}\\
+\midrule
+ & Full articles & Top-$N$ clauses only & \\
+\midrule
+Raw Qwen3.5-2B, $N{=}3/5/10$ & .443 & .424 / .429 / .414 & $-.019$ / $-.013$ / $-.029$\\
+SFT on clause-only context, $N{=}10$ & .629 (v3b) & .589 & $-.040$ \ci{-.063}{-.016}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why it does not help.} Two per-question analyses explain both results.
+\begin{itemize}[leftmargin=*]
+\item \emph{Fine-tuned models ignore a hint that disagrees with them.} We take as the model's chosen clause the unit its answer quotes most. When the hint is right and the final system alone is wrong ($31$ questions), the system follows the hint in only $13\%$ of cases (raw model $38\%$). When the two already agree, it follows in $97\%$. The ceiling is small anyway: even if the model followed every right hint and gained as much as the raw model does on those questions ($+.087$), the dev score would rise by about $+.01$. This is the size of the MBR effect and too small to resolve on $300$ questions.
+\item \emph{Clause-only context removes text that the reference quotes.} The share of the reference that can be found in order inside the context falls from $.78$ (five articles) to $.70$ (ten clauses) and $.61$ (five clauses). The gold clause is still among the ten for $116$ of $125$ labelled questions. The lost text is the rest: references average $343$ words and quote several clauses, item lists and the lead-in sentence of the article. On the $100$ questions that lose more than $10$ points of reachable reference, the clause-only model drops by $.135$. On the other $200$ it equals v3b ($+.008$).
+\end{itemize}
+The remaining error is therefore not the choice of a single clause. It is how much of the article to quote, often across several clauses.
+
 \subsection{What did not help}\label{sec:negative}
 Table~\ref{tab:neg} collects every idea that was tested and not kept, grouped by pipeline stage. Appendix~\ref{app:failed} gives the details of the post-training and weight-editing attempts.
 \begin{table}[H]
@@ -830,6 +867,8 @@ Quote the rank-1 passage / MBR over \{answer, quotes\} & $.534$ / $.557$ & Loses
 Learned selector over \{answer, 5 quotes\} & $.644$ (oracle $.715$) & Cannot tell which clause is right\\
 Complete a partly quoted clause by rule & $-.002$ to $-.006$ & The reference also quotes only part of a list\\
 Clause hint from lexical overlap & right at rank one $21\%$ vs model $52\%$ & The model chooses the clause better\\
+Clause hint from a fine-tuned clause reranker & raw $+.034$; final system $+.002$ \ci{-.009}{+.014} & The trained model ignores a hint that disagrees (Section~\ref{sec:clause})\\
+Clause-only context (top-$N$ clauses) & SFT $.589$ vs $.629$ & Removes text the reference quotes\\
 Cascade: MBR only if uncertain & $.644$ at $3.1$ generations (MBR-8 $.658$) & Reranker margin weakly predicts MBR gain\\
 FP8 weights & $.646$ vs $.654$ ($-.009$ \ci{-.020}{+.002}) & $21\%$ lower latency is not worth the loss\\
 \midrule
@@ -1009,8 +1048,8 @@ none & 160 & 1380\\
 \section{Future Work}\label{sec:future}
 The following directions were not run. For each we state the protocol under which it would be tested and the effect we expect.
 
-\paragraph{Choosing the clause, not the article.}
-The remaining error is mostly which \textit{khoản} is quoted and how much of it. The oracle quotations show $+.05$--$.06$ of headroom; a lexical hint and a learned selector did not capture it. A small cross-encoder trained to score (question, \textit{khoản}) pairs on the training references could supply a ranked clause list to the prompt or to a selector over samples. It would be judged on dev \rl{} with the usual bootstrap, and on whether it beats the model's own clause choice ($52\%$ at rank one).
+\paragraph{Quotation extent across clauses.}
+The clause reranker of Section~\ref{sec:clause} closes the single-clause direction. What remains is how much to quote, often across several clauses. The cheapest test is the selection step below: a scorer over the $8$ MBR samples, trained to predict \rl{} from the question, the context and the answer. It would be compared with MBR and with the best-of-$8$ oracle.
 
 \paragraph{A checker for selection and abstention.}
 Retrieval-side critics such as Self-RAG \cite{selfrag} and Corrective RAG \cite{crag} report gains in accuracy and citation precision. However, the only lexical-overlap result we found (Self-RAG on ASQA: ROUGE $35.7$ against $35.8$ for a plain fine-tuned model) shows no change, and self-correction without reliable external feedback tends to hurt smaller models \cite{selfcorrect,kamoi}. A claim-level verifier for Vietnamese labour-law QA improved citation preservation by only $+0.02$ to $+0.03$ \cite{nllp26}. We therefore expect a frozen sub-4B verifier to improve citation agreement and grounding (Table~\ref{tab:checks}) rather than \rl{}. Proposed protocol:
@@ -1038,10 +1077,11 @@ A second adapter recipe (PiSSA), several new pair sets and a configuration fixed
 \item additional retrieval training;
 \item legal-domain base models and continued pre-training;
 \item thinking-mode training;
+\item clause hints from a fine-tuned clause reranker, and clause-only contexts;
 \item agents;
 \item quantisation.
 \end{itemize}
-What remains is the choice of clause and of quotation extent, which no deployable selector has yet captured. The system runs as a containerised service: one L40S serves $6$--$7$ concurrent users and two serve $15$--$18$ within a $10$\,s p95.
+What remains is the extent of the quotation, often across several clauses. A clause reranker that is right $69\%$ of the time at rank one did not move the trained model, which follows a hint only when it already agrees with it. The system runs as a containerised service: one L40S serves $6$--$7$ concurrent users and two serve $15$--$18$ within a $10$\,s p95.
 
 \section*{Reproducibility}
 Code, configurations, the container stack and a step-by-step manual are in the repository (\texttt{README.md}, \texttt{docs/ops/docker.md}). Every number above corresponds to a run directory with its configuration and predictions; the experiment log is in \texttt{docs/CHANGELOG.md}. Code: \url{https://github.com/hoangphu7122002/law-rag}. Data and weights are on the Hugging Face Hub, account \href{https://huggingface.co/hoangphu7122002ai}{\texttt{hoangphu7122002ai}} (all models merged, bf16, same prompt):

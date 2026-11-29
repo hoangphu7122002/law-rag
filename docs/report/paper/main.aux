@@ -161,90 +161,98 @@
 \newlabel{sec:scaling}{{6.2}{16}{Is model size the limit? A 4B and a 9B scaling point}{subsection.6.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Scaling the reported recipe (ROUGE-L{}). Dev $n{=}300$, test $n{=}200$; greedy unless stated.}}{16}{table.caption.48}\protected@file@percent }
 \newlabel{tab:scaling}{{14}{16}{Scaling the reported recipe (\rl {}). Dev $n{=}300$, test $n{=}200$; greedy unless stated}{table.caption.48}{}}
-\citation{hinton}
-\citation{react}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Why DPO on self-samples works here}{17}{subsection.6.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.4}What can be checked automatically}{17}{subsection.6.4}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Automatic checks of the final system's test answers ($n{=}200$). Agreement rates are over the questions whose reference contains an article or a law identifier; grounding is over the answers that contain numbers.}}{17}{table.caption.49}\protected@file@percent }
 \newlabel{tab:checks}{{15}{17}{Automatic checks of the final system's test answers ($n{=}200$). Agreement rates are over the questions whose reference contains an article or a law identifier; grounding is over the answers that contain numbers}{table.caption.49}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}What did not help}{17}{subsection.6.5}\protected@file@percent }
-\newlabel{sec:negative}{{6.5}{17}{What did not help}{subsection.6.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Ideas tested and not retained (greedy dev ROUGE-L{} unless stated; reference: the final system, $.6637$, or the stated baseline).}}{18}{table.caption.50}\protected@file@percent }
-\newlabel{tab:neg}{{16}{18}{Ideas tested and not retained (greedy dev \rl {} unless stated; reference: the final system, $.6637$, or the stated baseline)}{table.caption.50}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Deployment}{19}{section.7}\protected@file@percent }
-\newlabel{sec:deploy}{{7}{19}{Deployment}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Service}{19}{subsection.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Refusal guard.}{19}{section*.51}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Measured behaviour through the HTTP API (dev questions, greedy, $k{=}5$, 2 shots). The ROUGE-L{} values are parity checks on few questions only.}}{19}{table.caption.52}\protected@file@percent }
-\newlabel{tab:lat}{{17}{19}{Measured behaviour through the HTTP API (dev questions, greedy, $k{=}5$, 2 shots). The \rl {} values are parity checks on few questions only}{table.caption.52}{}}
-\@writefile{toc}{\contentsline {paragraph}{Demonstration.}{19}{section*.53}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Capacity under concurrent load and GPU layout}{19}{subsection.7.2}\protected@file@percent }
-\newlabel{sec:capacity}{{7.2}{19}{Capacity under concurrent load and GPU layout}{subsection.7.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Closed-loop sweep (dev questions, $n$ users, $30$\,s per level). req/s = completed requests per second; latencies are end-to-end seconds.}}{20}{table.caption.54}\protected@file@percent }
-\newlabel{tab:capacity}{{18}{20}{Closed-loop sweep (dev questions, $n$ users, $30$\,s per level). req/s = completed requests per second; latencies are end-to-end seconds}{table.caption.54}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Throughput and $p_{95}$ latency versus concurrent users; the dotted line is the $10$\,s target.}}{20}{figure.caption.55}\protected@file@percent }
-\newlabel{fig:capacity}{{5}{20}{Throughput and $p_{95}$ latency versus concurrent users; the dotted line is the $10$\,s target}{figure.caption.55}{}}
-\@writefile{toc}{\contentsline {paragraph}{Maximum concurrency.}{20}{section*.56}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Bursts.}{20}{section*.57}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Choosing the clause}{17}{subsection.6.5}\protected@file@percent }
+\newlabel{sec:clause}{{6.5}{17}{Choosing the clause}{subsection.6.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{A clause reranker.}{17}{section*.50}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Clause hint (full articles kept).}{17}{section*.51}\protected@file@percent }
+\citation{hinton}
+\citation{react}
+\@writefile{toc}{\contentsline {paragraph}{Clause-only context.}{18}{section*.52}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces Clause experiments, greedy dev ROUGE-L{}, $2$ shots. The hint uses the fine-tuned clause reranker. ``v3b'' is the supervised recipe retrained once ($.629$). Intervals are paired $95\%$ bootstrap.}}{18}{table.caption.53}\protected@file@percent }
+\newlabel{tab:clause}{{16}{18}{Clause experiments, greedy dev \rl {}, $2$ shots. The hint uses the fine-tuned clause reranker. ``v3b'' is the supervised recipe retrained once ($.629$). Intervals are paired $95\%$ bootstrap}{table.caption.53}{}}
+\@writefile{toc}{\contentsline {paragraph}{Why it does not help.}{18}{section*.54}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}What did not help}{18}{subsection.6.6}\protected@file@percent }
+\newlabel{sec:negative}{{6.6}{18}{What did not help}{subsection.6.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Ideas tested and not retained (greedy dev ROUGE-L{} unless stated; reference: the final system, $.6637$, or the stated baseline).}}{19}{table.caption.55}\protected@file@percent }
+\newlabel{tab:neg}{{17}{19}{Ideas tested and not retained (greedy dev \rl {} unless stated; reference: the final system, $.6637$, or the stated baseline)}{table.caption.55}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Deployment}{20}{section.7}\protected@file@percent }
+\newlabel{sec:deploy}{{7}{20}{Deployment}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Service}{20}{subsection.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Refusal guard.}{20}{section*.56}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Measured behaviour through the HTTP API (dev questions, greedy, $k{=}5$, 2 shots). The ROUGE-L{} values are parity checks on few questions only.}}{20}{table.caption.57}\protected@file@percent }
+\newlabel{tab:lat}{{18}{20}{Measured behaviour through the HTTP API (dev questions, greedy, $k{=}5$, 2 shots). The \rl {} values are parity checks on few questions only}{table.caption.57}{}}
+\@writefile{toc}{\contentsline {paragraph}{Demonstration.}{20}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Capacity under concurrent load and GPU layout}{20}{subsection.7.2}\protected@file@percent }
+\newlabel{sec:capacity}{{7.2}{20}{Capacity under concurrent load and GPU layout}{subsection.7.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Closed-loop sweep (dev questions, $n$ users, $30$\,s per level). req/s = completed requests per second; latencies are end-to-end seconds.}}{21}{table.caption.59}\protected@file@percent }
+\newlabel{tab:capacity}{{19}{21}{Closed-loop sweep (dev questions, $n$ users, $30$\,s per level). req/s = completed requests per second; latencies are end-to-end seconds}{table.caption.59}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Throughput and $p_{95}$ latency versus concurrent users; the dotted line is the $10$\,s target.}}{21}{figure.caption.60}\protected@file@percent }
+\newlabel{fig:capacity}{{5}{21}{Throughput and $p_{95}$ latency versus concurrent users; the dotted line is the $10$\,s target}{figure.caption.60}{}}
+\@writefile{toc}{\contentsline {paragraph}{Maximum concurrency.}{21}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bursts.}{21}{section*.62}\protected@file@percent }
 \citation{vllm}
-\@writefile{toc}{\contentsline {paragraph}{Engine settings.}{21}{section*.58}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces vLLM settings on one card (layout A$'$), requests/s and $p_{95}$ latency (s) at $16$ and $32$ concurrent users. $^\dagger $64 sequences, 16k batched tokens, prefix caching on.}}{21}{table.caption.59}\protected@file@percent }
-\newlabel{tab:flags}{{19}{21}{vLLM settings on one card (layout A$'$), requests/s and $p_{95}$ latency (s) at $16$ and $32$ concurrent users. $^\dagger $64 sequences, 16k batched tokens, prefix caching on}{table.caption.59}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Speculative decoding (exploratory)}{21}{subsection.7.3}\protected@file@percent }
-\newlabel{sec:spec}{{7.3}{21}{Speculative decoding (exploratory)}{subsection.7.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces N-gram speculative decoding, generated tokens per second (speed-up against no speculation), $40$ dev prompts.}}{21}{table.caption.60}\protected@file@percent }
-\newlabel{tab:spec}{{20}{21}{N-gram speculative decoding, generated tokens per second (speed-up against no speculation), $40$ dev prompts}{table.caption.60}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations and Threats to Validity}{21}{section.8}\protected@file@percent }
-\newlabel{sec:limits}{{8}{21}{Limitations and Threats to Validity}{section.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Engine settings.}{22}{section*.63}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {20}{\ignorespaces vLLM settings on one card (layout A$'$), requests/s and $p_{95}$ latency (s) at $16$ and $32$ concurrent users. $^\dagger $64 sequences, 16k batched tokens, prefix caching on.}}{22}{table.caption.64}\protected@file@percent }
+\newlabel{tab:flags}{{20}{22}{vLLM settings on one card (layout A$'$), requests/s and $p_{95}$ latency (s) at $16$ and $32$ concurrent users. $^\dagger $64 sequences, 16k batched tokens, prefix caching on}{table.caption.64}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Speculative decoding (exploratory)}{22}{subsection.7.3}\protected@file@percent }
+\newlabel{sec:spec}{{7.3}{22}{Speculative decoding (exploratory)}{subsection.7.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces N-gram speculative decoding, generated tokens per second (speed-up against no speculation), $40$ dev prompts.}}{22}{table.caption.65}\protected@file@percent }
+\newlabel{tab:spec}{{21}{22}{N-gram speculative decoding, generated tokens per second (speed-up against no speculation), $40$ dev prompts}{table.caption.65}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations and Threats to Validity}{22}{section.8}\protected@file@percent }
+\newlabel{sec:limits}{{8}{22}{Limitations and Threats to Validity}{section.8}{}}
 \citation{selfrag}
 \citation{crag}
 \citation{selfcorrect}
 \citation{kamoi}
 \citation{nllp26}
 \citation{simpo}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Future Work}{22}{section.9}\protected@file@percent }
-\newlabel{sec:future}{{9}{22}{Future Work}{section.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Choosing the clause, not the article.}{22}{section*.61}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{A checker for selection and abstention.}{22}{section*.62}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Length-controlled preference rewards.}{23}{section*.63}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Speculative decoding for single users.}{23}{section*.64}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{23}{section.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A}Earlier test-split evaluations}{24}{section.A}\protected@file@percent }
-\newlabel{app:test}{{A}{24}{Earlier test-split evaluations}{section.A}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {21}{\ignorespaces Test ROUGE-L{} ($n{=}200$) of configurations of the main development line evaluated before the final one (2-shot and $k{=}5$ unless noted).}}{24}{table.caption.66}\protected@file@percent }
-\newlabel{tab:testold}{{21}{24}{Test \rl {} ($n{=}200$) of configurations of the main development line evaluated before the final one (2-shot and $k{=}5$ unless noted)}{table.caption.66}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {B}Worked examples, from easy to hard}{24}{section.B}\protected@file@percent }
-\newlabel{app:examples}{{B}{24}{Worked examples, from easy to hard}{section.B}{}}
-\@writefile{toc}{\contentsline {paragraph}{Example 1 (qid 460) --- ROUGE-L{} 0.996.}{24}{section*.67}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 2 (qid 459) --- ROUGE-L{} 0.945.}{25}{section*.68}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 3 (qid 1865) --- ROUGE-L{} 0.899.}{25}{section*.69}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 4 (qid 1136) --- ROUGE-L{} 0.820.}{25}{section*.70}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 5 (qid 2213) --- ROUGE-L{} 0.751.}{26}{section*.71}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 6 (qid 1941) --- ROUGE-L{} 0.677.}{26}{section*.72}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 7 (qid 2178) --- ROUGE-L{} 0.627.}{26}{section*.73}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 8 (qid 2366) --- ROUGE-L{} 0.582.}{27}{section*.74}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 9 (qid 2339) --- ROUGE-L{} 0.501.}{27}{section*.75}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 10 (qid 2412) --- ROUGE-L{} 0.408.}{27}{section*.76}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Example 11 (qid 2085) --- ROUGE-L{} 0.288.}{27}{section*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Future Work}{23}{section.9}\protected@file@percent }
+\newlabel{sec:future}{{9}{23}{Future Work}{section.9}{}}
+\@writefile{toc}{\contentsline {paragraph}{Quotation extent across clauses.}{23}{section*.66}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{A checker for selection and abstention.}{23}{section*.67}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Length-controlled preference rewards.}{23}{section*.68}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Speculative decoding for single users.}{24}{section*.69}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{24}{section.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Earlier test-split evaluations}{25}{section.A}\protected@file@percent }
+\newlabel{app:test}{{A}{25}{Earlier test-split evaluations}{section.A}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces Test ROUGE-L{} ($n{=}200$) of configurations of the main development line evaluated before the final one (2-shot and $k{=}5$ unless noted).}}{25}{table.caption.71}\protected@file@percent }
+\newlabel{tab:testold}{{22}{25}{Test \rl {} ($n{=}200$) of configurations of the main development line evaluated before the final one (2-shot and $k{=}5$ unless noted)}{table.caption.71}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Worked examples, from easy to hard}{25}{section.B}\protected@file@percent }
+\newlabel{app:examples}{{B}{25}{Worked examples, from easy to hard}{section.B}{}}
+\@writefile{toc}{\contentsline {paragraph}{Example 1 (qid 460) --- ROUGE-L{} 0.996.}{25}{section*.72}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 2 (qid 459) --- ROUGE-L{} 0.945.}{25}{section*.73}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 3 (qid 1865) --- ROUGE-L{} 0.899.}{26}{section*.74}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 4 (qid 1136) --- ROUGE-L{} 0.820.}{26}{section*.75}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 5 (qid 2213) --- ROUGE-L{} 0.751.}{26}{section*.76}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 6 (qid 1941) --- ROUGE-L{} 0.677.}{27}{section*.77}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 7 (qid 2178) --- ROUGE-L{} 0.627.}{27}{section*.78}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 8 (qid 2366) --- ROUGE-L{} 0.582.}{27}{section*.79}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 9 (qid 2339) --- ROUGE-L{} 0.501.}{28}{section*.80}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 10 (qid 2412) --- ROUGE-L{} 0.408.}{28}{section*.81}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 11 (qid 2085) --- ROUGE-L{} 0.288.}{28}{section*.82}\protected@file@percent }
 \citation{wsp}
-\@writefile{toc}{\contentsline {paragraph}{Example 12 (qid 572) --- ROUGE-L{} 0.063.}{28}{section*.78}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {C}Post-training and weight-editing attempts, in detail}{28}{section.C}\protected@file@percent }
-\newlabel{app:failed}{{C}{28}{Post-training and weight-editing attempts, in detail}{section.C}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Letting an agent edit the weights}{28}{subsection.C.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Set-up.}{28}{section*.79}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Findings that held.}{28}{section*.80}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Example 12 (qid 572) --- ROUGE-L{} 0.063.}{29}{section*.83}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {C}Post-training and weight-editing attempts, in detail}{29}{section.C}\protected@file@percent }
+\newlabel{app:failed}{{C}{29}{Post-training and weight-editing attempts, in detail}{section.C}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.1}Letting an agent edit the weights}{29}{subsection.C.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Set-up.}{29}{section*.84}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Findings that held.}{29}{section*.85}\protected@file@percent }
 \citation{wsp}
-\@writefile{lot}{\contentsline {table}{\numberline {22}{\ignorespaces First search, requests that changed weights (paired difference to the unedited model, mean $\pm $ standard error, on the questions named).}}{29}{table.caption.82}\protected@file@percent }
-\newlabel{tab:wspfail}{{22}{29}{First search, requests that changed weights (paired difference to the unedited model, mean $\pm $ standard error, on the questions named)}{table.caption.82}{}}
-\@writefile{toc}{\contentsline {paragraph}{Edits tried.}{29}{table.caption.82}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Second round, by teacher forcing.}{29}{section*.83}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Independent second search.}{29}{section*.84}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{How much a request can resolve.}{30}{section*.85}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}Pairs and data for preference training}{30}{subsection.C.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Where the pairs were.}{30}{section*.86}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The mixed set.}{30}{section*.87}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Gold answers as chosen.}{30}{section*.88}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Other attempts}{30}{subsection.C.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {23}{\ignorespaces First search, requests that changed weights (paired difference to the unedited model, mean $\pm $ standard error, on the questions named).}}{30}{table.caption.87}\protected@file@percent }
+\newlabel{tab:wspfail}{{23}{30}{First search, requests that changed weights (paired difference to the unedited model, mean $\pm $ standard error, on the questions named)}{table.caption.87}{}}
+\@writefile{toc}{\contentsline {paragraph}{Edits tried.}{30}{table.caption.87}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Second round, by teacher forcing.}{30}{section*.88}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Independent second search.}{30}{section*.89}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{How much a request can resolve.}{30}{section*.90}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.2}Pairs and data for preference training}{31}{subsection.C.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Where the pairs were.}{31}{section*.91}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The mixed set.}{31}{section*.92}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Gold answers as chosen.}{31}{section*.93}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {C.3}Other attempts}{31}{subsection.C.3}\protected@file@percent }
 \bibcite{vilegallm}{1}
 \bibcite{wsp}{2}
 \bibcite{lora}{3}
@@ -264,14 +272,14 @@
 \bibcite{rag_survey}{17}
 \bibcite{dpr}{18}
 \bibcite{sbert}{19}
-\@writefile{toc}{\contentsline {section}{\numberline {D}Data and corpus details}{31}{section.D}\protected@file@percent }
-\newlabel{app:data}{{D}{31}{Data and corpus details}{section.D}{}}
 \bibcite{bgem3}{20}
 \bibcite{monobert}{21}
 \bibcite{bm25}{22}
 \bibcite{rrf}{23}
 \bibcite{lostmiddle}{24}
 \bibcite{qwen3}{25}
+\@writefile{toc}{\contentsline {section}{\numberline {D}Data and corpus details}{32}{section.D}\protected@file@percent }
+\newlabel{app:data}{{D}{32}{Data and corpus details}{section.D}{}}
 \bibcite{qwen25}{26}
 \bibcite{phobert}{27}
 \bibcite{legalbench}{28}
