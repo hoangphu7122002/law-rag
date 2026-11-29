@@ -296,3 +296,10 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Loss stayed ~1.93–2.03 for both epochs (uniform 1.95). Holdout: scorer .669 < first .674 < MBR .679.
 - Dev: [g+7 samples] .6493 (−.015 vs greedy, −.024 [−.038,−.012] vs MBR); [all 11] .6150 (−.058 vs MBR). Gate never above greedy (10% .6604).
 - "Learning too slow" ruled out: more lr/epochs overfits noise. Working explanation: which candidate wins depends on the reference's quotation extent, which the prompt does not reveal; MBR already captures the predictable part (consensus extent).
+
+## 11-29 12:40 scorer_d (+pref_Vp3, 2× groups) worse; decision model closed
+
+- Holdout (262): first .638, MBR .651, scorer .618, oracle .717.
+- Dev: [g+7 samples] .6469 (−.017 [−.034,−.001] vs greedy, −.027 vs MBR); [all 11] .5945 (−.079 vs MBR). Gate never above greedy.
+- "Not enough data" ruled out too: doubling groups (from another generator) made it worse.
+- Summary of the decision-model line (dev, greedy .6637, MBR .6737): feature GBM .672, scorer_a .666, scorer_c .649, scorer_d .647. Nothing beats MBR; the clause-forced candidates hurt every learned picker. Closed; the submitted system stays dpo_a2 (greedy / MBR-8).
