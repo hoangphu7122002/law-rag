@@ -894,7 +894,7 @@ Higher cited-article weight in the reward ($0.4$/$0.6$) & $.6551$ / $.6458$ vs $
 Anchored pairs: drop chosen $<.5$ / reference as chosen & $.621$ / $.591$ vs $.654$ & Loses the ``avoid worse'' signal; answers grow longer\\
 Cite-contrast, $n{=}16$, length-balanced pairs & $-.001$ to $+.005$ pooled & Inside the seed spread\\
 Averaging two DPO seeds; agent edits of the weights & no gain; best $+.004\pm.005$ & Remaining loss is question-specific\\
-On-policy distillation (reverse KL on own samples) from the 9B DPO model & $.6595$; MBR-8 $.6749$ vs $.6855$ & Student already close to the teacher (KL $\approx .05$)\\
+On-policy distillation (reverse KL on own samples) from the 9B DPO model & $.6595$ / $.6573$ (lr $\times2.5$); MBR-8 $.6749$ / $.6780$ vs $.6855$ & Student already close to the teacher (KL $\approx .05$)\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Decoding and post-processing}}\\
 Truncate long answers; convert tone-mark style & $+.0006$ / $-.0017$ & Length and spelling already match\\

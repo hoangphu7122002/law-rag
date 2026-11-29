@@ -319,3 +319,10 @@ A5_v3b__6724dd84 (opd_a, config verified) has dev ROUGE-L **.6595** (results.tsv
 ## 2026-11-29 17:38: opd_a dev MBR-8: not kept
 
 - A6_mbrv3b__5801743f (config: data/models/opd_a) .6749 vs dpo_a2 A6_mbrv3b__0aca542f .6855: Δ −.0106 [−.0275, +.0061], p(not better) .89. Rule fails (greedy and MBR both lose). opd_b (lr 5e-5) continues in queue-1129-170122.
+
+## 2026-11-29 20:45: opd_b (lr 5e-5) dev: not kept
+
+- First launch crashed (queue `sh` line saw one GPU; teacher needs cuda:1); relaunched by hand with CUDA_VISIBLE_DEVICES=0,1, 82 min. MBR ran on GPU1 in parallel with greedy (queue opd_b_par).
+- Greedy A5_v3b__9fa11460 .6573 vs .6637: Δ −.0065 [−.0224, +.0092], p .79.
+- MBR-8 A6_mbrv3b__0b445b40 .6780 vs .6855: Δ −.0075 [−.0240, +.0088], p .82.
+- Both configs show data/models/opd_b. OPD closed: dpo_a2 stays the submitted system.
