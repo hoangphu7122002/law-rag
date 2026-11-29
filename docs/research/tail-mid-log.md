@@ -244,3 +244,22 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - After SFT/DPO the model follows the hint only when it already agrees (~97%); when the hint corrects it, it follows 13–15%.
 - Ceiling: only ~31–39/300 questions have a correct hint that the model gets wrong. Even full adoption at the raw model's +.087 per question ≈ +.01 overall, too small to see at n=300.
 - Caveat: "chosen khoản" = unit the answer quotes most; references quote several units, so the single-khoản labels are noisy.
+
+## 11-29 08:35 clause→article remap, loop ceiling, scorer launched
+
+**Clause→article remap (dpo_a2, dev, context = articles ranked by their best crr_s0 khoản, same-article khoản merged).** All ≤ base5 (.6617): top5 .6528, max5 .6501, top10 .6475, top15 .6551. Remapping does not beat the article reranker's own top 5. Closed.
+
+**Loop ceiling (dpo_a2, full dev n=300, two shards merged).**
+
+| pool | ROUGE-L |
+|---|---|
+| greedy | .6638 |
+| MBR (greedy + 7 samples) | .6737 |
+| oracle greedy + 3 clause-forced | .7068 |
+| oracle greedy + 7 samples (T=.7) | .7444 |
+| oracle all 11 | .7589 |
+
+- Headroom oracle − greedy = +.095 ≥ .04 gate → train a scorer.
+- Clause-forced prefixes add little beyond samples (+.015 on top of samples). Most of the headroom is extent (where the quote stops), not which khoản.
+
+**Scorer ("decision model")**: Qwen3.5-0.8B + LoRA r16 + linear head on the last token of prompt+candidate, ListNet over each group (target softmax(ROUGE/.05)). Train data: pref_dpoa2 (1452 q → ~86% kept after dropping flat groups, 10% q holdout). scorer_a = pref_dpoa2 (GPU1, 290 steps); scorer_b = + pref_Vp3 (GPU0, 593 steps). Started 08:25, ~15 s/step.
