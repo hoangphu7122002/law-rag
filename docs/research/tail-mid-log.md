@@ -315,3 +315,7 @@ GPU1 runs MBR-8 dev of opd_a while GPU0 runs greedy dev. Then opd_b (same recipe
 
 ## 11-29 17:27 opd_a dev greedy: not kept
 A5_v3b__6724dd84 (opd_a, config verified) has dev ROUGE-L **.6595** (results.tsv col 9). dpo_a2 (A5_v3b__35ff9780) has .6637. Δ −.0042, CI [−.0196, +.0112], p(B not better) .70. This fails the pre-stated rule. The MBR-8 dev run is still going. opd_b (lr 5e-5) stays queued, with the same rule.
+
+## 2026-11-29 17:38: opd_a dev MBR-8: not kept
+
+- A6_mbrv3b__5801743f (config: data/models/opd_a) .6749 vs dpo_a2 A6_mbrv3b__0aca542f .6855: Δ −.0106 [−.0275, +.0061], p(not better) .89. Rule fails (greedy and MBR both lose). opd_b (lr 5e-5) continues in queue-1129-170122.
