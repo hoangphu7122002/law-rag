@@ -303,3 +303,9 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Dev: [g+7 samples] .6469 (−.017 [−.034,−.001] vs greedy, −.027 vs MBR); [all 11] .5945 (−.079 vs MBR). Gate never above greedy.
 - "Not enough data" ruled out too: doubling groups (from another generator) made it worse.
 - Summary of the decision-model line (dev, greedy .6637, MBR .6737): feature GBM .672, scorer_a .666, scorer_c .649, scorer_d .647. Nothing beats MBR; the clause-forced candidates hurt every learned picker. Closed; the submitted system stays dpo_a2 (greedy / MBR-8).
+
+## 11-29 16:00 on-policy distillation from the 9B DPO model (plan, pre-stated rule)
+
+- Teacher: q9b_dpo (dpo_a2 recipe on Qwen3.5-9B; dev .700, test .677; same tokenizer, vocab 248320), frozen on GPU1. Student: dpo_a2 + LoRA r32 on GPU0.
+- Data: the student's own samples (pref_dpoa2/cands.jsonl, 3 distinct per train prompt ≈ 4.3k sequences) → on-policy at step 0. Loss: reverse KL(student‖teacher), full vocabulary, every completion token. lr 2e-5, accum 16, 1 epoch.
+- Rule (stated before the run): keep only if dev greedy ROUGE-L beats dpo_a2 (.6637) with the bootstrap lower bound > 0; test only after the user approves.
