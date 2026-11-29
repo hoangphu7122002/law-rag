@@ -290,3 +290,9 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Gate (regenerate for the lowest-scored x% greedy, pick by scorer): 10% .6640, 20% .6608, 30% .6550, 100% .6481 — never above greedy.
 - The clause-forced candidates are out of distribution (training had samples only) and the scorer prefers them wrongly.
 - Next: scorer_c (lr 3e-4, 2 epochs, max-len 4096, GPU0) and scorer_d (+pref_Vp3 data, lr 3e-4, 1 epoch, GPU1).
+
+## 11-29 11:55 scorer_c (lr 3e-4, 2 epochs) worse
+
+- Loss stayed ~1.93–2.03 for both epochs (uniform 1.95). Holdout: scorer .669 < first .674 < MBR .679.
+- Dev: [g+7 samples] .6493 (−.015 vs greedy, −.024 [−.038,−.012] vs MBR); [all 11] .6150 (−.058 vs MBR). Gate never above greedy (10% .6604).
+- "Learning too slow" ruled out: more lr/epochs overfits noise. Working explanation: which candidate wins depends on the reference's quotation extent, which the prompt does not reveal; MBR already captures the predictable part (consensus extent).
