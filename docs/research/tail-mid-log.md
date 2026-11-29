@@ -275,3 +275,18 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 | all 11 (+3 clause-forced) | .6637 | .6707 | .6731 | .7588 | +.007 [−.004,+.019] | −.002 [−.010,+.006] |
 
 - Top features: agreement with other candidates (MBR gap .37), relative length (.15). Context-copy and khoản/điểm counts carry little. The ranker rediscovers MBR; the ~.08 oracle gap is not visible from surface features.
+
+## 11-29 10:25 scorer_a on dev: no gain
+
+- Overfit check (30 groups × 10 epochs): loss 2.10 → 1.50 (floor 1.48) → training code works; v1 was just too slow (lr 1e-4, 1 epoch, loss 2.07 → 1.92).
+- scorer_a holdout (128 train-q): first .674, MBR .679, scorer .686, oracle .758.
+- Dev (300, dpo_a2 candidates):
+
+| pool | greedy | scorer_a | MBR | oracle | scorer − greedy | scorer − MBR |
+|---|---|---|---|---|---|---|
+| greedy + 7 samples | .6637 | .6657 | .6737 | .7444 | +.002 [−.008,+.012] | −.008 [−.020,+.005] |
+| all 11 (+3 clause-forced) | .6637 | .6481 | .6731 | .7588 | −.016 [−.032,+.001] | −.025 [−.043,−.007] |
+
+- Gate (regenerate for the lowest-scored x% greedy, pick by scorer): 10% .6640, 20% .6608, 30% .6550, 100% .6481 — never above greedy.
+- The clause-forced candidates are out of distribution (training had samples only) and the scorer prefers them wrongly.
+- Next: scorer_c (lr 3e-4, 2 epochs, max-len 4096, GPU0) and scorer_d (+pref_Vp3 data, lr 3e-4, 1 epoch, GPU1).
