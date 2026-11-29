@@ -827,6 +827,41 @@ SFT on clause-only context, $N{=}10$ & .629 (v3b) & .589 & $-.040$ \ci{-.063}{-.
 \end{itemize}
 The remaining error is therefore not the choice of a single clause. It is how much of the article to quote, often across several clauses.
 
+\subsection{A learned selector and a regenerate loop}\label{sec:selector}
+MBR recovers only a small part of the best-of-$n$ headroom (Figure~\ref{fig:mbrn}). We tested whether a trained \emph{selector} can recover more, and whether a loop can regenerate an answer when the selector rejects it.
+
+\paragraph{Headroom.} For every \texttt{dev} question we generate, with the final system, the greedy answer, $3$ answers forced to start from the next-best clauses of the fine-tuned clause reranker (prefix ``\textit{Căn cứ tại khoản $k$ Điều $n$}''), and $7$ samples at temperature $0.7$. Picking with the reference gives $.707$ from greedy plus the $3$ forced answers, $.744$ from greedy plus the $7$ samples, and $.759$ from all $11$, against $.664$ for greedy and $.674$ for MBR. Forcing another clause adds only $+.015$ beyond sampling, so the headroom is again mostly quotation extent.
+
+\paragraph{Selectors.} The selector reads the generator prompt (with the retrieved articles) followed by one candidate answer, and outputs a score. It is Qwen3.5-0.8B with LoRA ($r{=}16$) and a linear head on the last token, trained with a listwise loss (target: softmax of \rl{}$/0.05$ over the candidates of a question) on $8$ samples per training question. A cheaper baseline is gradient boosting on hand features: length, agreement with the other candidates, share of n-grams copied from the context, and counts of cited clauses and items. With the system it would add $0.8$B parameters ($3.1$B in total, under the limit).
+
+\begin{table}[H]
+\centering
+\caption{Learned selectors on \texttt{dev} ($300$ questions; final system, greedy $.664$). Pool: greedy $+$ $7$ samples, or all $11$ candidates. Intervals: paired bootstrap against MBR.}\label{tab:selector}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Selector & greedy $+7$ & vs MBR & all $11$ & vs MBR\\
+\midrule
+MBR (agreement) & .674 & -- & .673 & --\\
+Oracle (knows the reference) & .744 & & .759 & \\
+Hand features + gradient boosting & .672 & $+.001$ \ci{-.006}{+.008} & .671 & $-.002$ \ci{-.010}{+.006}\\
+0.8B selector, 1 epoch & .666 & $-.008$ \ci{-.020}{+.005} & .648 & $-.025$ \ci{-.043}{-.007}\\
+\quad lr $\times3$, 2 epochs & .649 & $-.024$ \ci{-.038}{-.012} & .615 & $-.058$ \ci{-.076}{-.041}\\
+\quad $2\times$ training groups & .647 & $-.027$ \ci{-.041}{-.013} & .595 & $-.079$ \ci{-.101}{-.057}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Loop.} The loop scores the greedy answer and regenerates (forced clauses and samples, then picks with the selector) only for the lowest-scored share of questions. With the best 0.8B selector, regenerating for $10\%$, $30\%$ and $100\%$ of questions gives $.664$, $.655$ and $.648$; it never exceeds greedy.
+
+\paragraph{Why it does not help.}
+\begin{itemize}[nosep]
+\item The candidates of a question share most of their text and differ mainly in where the quotation stops. Which one scores best depends on how far the reference author chose to quote, which the question and the context rarely reveal.
+\item Agreement already captures the predictable part: the most important hand feature is agreement with the other candidates, so the boosted selector rediscovers MBR.
+\item The 0.8B selector can fit its training questions (on $30$ questions its loss falls to the minimum) but does not generalise. Its training loss stays at the level of uniform scores. A larger learning rate, more epochs or twice the data make \texttt{dev} worse.
+\item Answers forced onto another clause never appear in the training samples, and every learned selector over-rates them.
+\end{itemize}
+
 \subsection{What did not help}\label{sec:negative}
 Table~\ref{tab:neg} collects every idea that was tested and not kept, grouped by pipeline stage. Appendix~\ref{app:failed} gives the details of the post-training and weight-editing attempts.
 \begin{table}[H]
@@ -869,6 +904,8 @@ Complete a partly quoted clause by rule & $-.002$ to $-.006$ & The reference als
 Clause hint from lexical overlap & right at rank one $21\%$ vs model $52\%$ & The model chooses the clause better\\
 Clause hint from a fine-tuned clause reranker & raw $+.034$; final system $+.002$ \ci{-.009}{+.014} & The trained model ignores a hint that disagrees (Section~\ref{sec:clause})\\
 Clause-only context (top-$N$ clauses) & SFT $.589$ vs $.629$ & Removes text the reference quotes\\
+Articles re-ranked by their best clause (top 5--15, same-article clauses merged) & $.648$--$.655$ vs $.662$ & The article reranker's own top~5 is better\\
+Learned answer selector (0.8B) / regenerate loop & $.666$ vs MBR $.674$ / never above greedy & Extent of the reference is not predictable (Section~\ref{sec:selector})\\
 Cascade: MBR only if uncertain & $.644$ at $3.1$ generations (MBR-8 $.658$) & Reranker margin weakly predicts MBR gain\\
 FP8 weights & $.646$ vs $.654$ ($-.009$ \ci{-.020}{+.002}) & $21\%$ lower latency is not worth the loss\\
 \midrule
@@ -1078,6 +1115,7 @@ A second adapter recipe (PiSSA), several new pair sets and a configuration fixed
 \item legal-domain base models and continued pre-training;
 \item thinking-mode training;
 \item clause hints from a fine-tuned clause reranker, and clause-only contexts;
+\item a learned answer selector (0.8B) and a regenerate loop gated by it;
 \item agents;
 \item quantisation.
 \end{itemize}
