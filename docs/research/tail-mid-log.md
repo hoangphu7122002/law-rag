@@ -224,3 +224,23 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 
 - Option A loses after training too: cutting the Điều into khoản removes text the answer quotes (neighbouring khoản, điểm lists) and the reranker's top-N misses the gold khoản often enough. A closed.
 - Khoản experiment closed: no variant beats dpo_a2 (.6637).
+
+### 11-29 — why the khoản ideas failed (dev, per question; script .cache/tmp/why_khoan.py)
+
+**A (khoản-only context) cuts text the reference needs.**
+- LCS recall of the reference inside the context: full Điều top-5 .779; khoản n10 .696; n5 .606.
+- 100/300 questions lose >10 pts of reachable reference with n10. On those v3a drops −.135 vs v3b_r; on the other 200 it is +.008 (equal).
+- The gold khoản is in n10 for 116/125 labelled questions, so the loss is the *other* text: references average 343 words and quote several khoản / điểm lists / lead-in text, not one khoản.
+- The training is fine; the context format is the problem.
+
+**B (hint) — trained models ignore a hint that disagrees with them; the ceiling is small anyway.**
+
+| model | hint right & model alone wrong: n, follows hint, dROUGE | hint right & model right: follows | all hinted dROUGE |
+|---|---|---|---|
+| raw | 37, 38%, +.087 | 85% | +.061 |
+| dpo_a2 | 31, 13%, +.052 | 97% | +.008 |
+| v3b_r | 39, 15%, +.060 | 96% | +.014 |
+
+- After SFT/DPO the model follows the hint only when it already agrees (~97%); when the hint corrects it, it follows 13–15%.
+- Ceiling: only ~31–39/300 questions have a correct hint that the model gets wrong. Even full adoption at the raw model's +.087 per question ≈ +.01 overall, too small to see at n=300.
+- Caveat: "chosen khoản" = unit the answer quotes most; references quote several units, so the single-khoản labels are noisy.
