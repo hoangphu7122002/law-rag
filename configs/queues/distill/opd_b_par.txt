@@ -1,0 +1,9 @@
+# opd_b MBR-8 on GPU1 in parallel with greedy on GPU0 (user 2026-11-29 20:27: "chạy song song 2 GPU"). Takes over from queue-1129-170122.
+wait tmux ls 2>/dev/null | grep -q "lawrag-run-A5_v3b"
+do tmux kill-session -t lawrag-queue-1129-170122
+serve /home/app/phunguyen/law_rag/data/models/opd_b --gpu 1 --share 0.85
+configs/exp/A6_mbrv3b.yaml --set generate.model=/home/app/phunguyen/law_rag/data/models/opd_b --set backend.base_url=http://localhost:8001/v1 --set backend.embed_url=http://localhost:8100/v1 --set backend.rerank_url=http://localhost:8200 --set generate.concurrency=16 --set generate.shots=2
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A5_v3b"
+do tmux kill-session -t lawrag-llm-g0
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A6_mbrv3b"
+do tmux kill-session -t lawrag-llm-g1
