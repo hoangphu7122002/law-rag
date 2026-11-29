@@ -55,6 +55,14 @@ def adapter_kwargs(rslora: bool = False, dora: bool = False, init: str = "") -> 
     return kw
 
 
+def load_kwargs(device_map: str = "", max_gib: int = 40, gpus: int = 2) -> dict:
+    """Extra from_pretrained kwargs. device_map "auto": layers spread over `gpus` cards (naive model parallel, one
+    process) with at most `max_gib` each — for a base that does not fit one 48 GB L40S (e.g. a 27B in bf16)."""
+    if not device_map:
+        return {}
+    return {"device_map": device_map, "max_memory": {i: f"{max_gib}GiB" for i in range(gpus)}}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
@@ -78,6 +86,8 @@ def main() -> None:
     ap.add_argument("--eval-steps", type=int, default=30, help="val loss every N steps; best val checkpoint is kept")
     ap.add_argument("--limit", type=int, default=0, help="smoke test: first N rows, a few steps")
     ap.add_argument("--seed", type=int, default=20261031)
+    ap.add_argument("--device-map", default="", help="'auto': spread the base over all visible GPUs (27B teacher); default one GPU")
+    ap.add_argument("--max-gib", type=int, default=40, help="with --device-map: memory cap per GPU for the weights")
     ap.add_argument("--clean-only", action="store_true", help="only remove base files wrongly copied into --out")
     a = ap.parse_args()
     if a.clean_only:
@@ -103,7 +113,8 @@ def main() -> None:
     tok = AutoTokenizer.from_pretrained(a.base)
     multimodal = hasattr(AutoConfig.from_pretrained(a.base), "vision_config")
     Model = AutoModelForImageTextToText if multimodal else AutoModelForCausalLM
-    model = Model.from_pretrained(a.base, dtype=torch.float32 if a.full else torch.bfloat16, attn_implementation="sdpa")
+    model = Model.from_pretrained(a.base, dtype=torch.float32 if a.full else torch.bfloat16, attn_implementation="sdpa",
+                                  **load_kwargs(a.device_map, a.max_gib, torch.cuda.device_count()))
 
     lora = None if a.full else LoraConfig(r=a.r, lora_alpha=a.alpha, lora_dropout=a.dropout, bias="none", task_type="CAUSAL_LM",
                       target_modules="all-linear", exclude_modules=r".*(visual|vision|lm_head).*" if multimodal else None,

@@ -25,6 +25,8 @@ def main() -> None:
     ap.add_argument("--max-length", type=int, default=7168)
     ap.add_argument("--sft-weight", type=float, default=0.0, help="weight of an added SFT (NLL of the chosen answer) loss next to the sigmoid DPO loss; 0 = plain DPO")
     ap.add_argument("--limit", type=int, default=0, help="smoke test: first N pairs, 5 steps")
+    ap.add_argument("--device-map", default="", help="'auto': spread the policy over all visible GPUs (27B teacher)")
+    ap.add_argument("--max-gib", type=int, default=40)
     ap.add_argument("--seed", type=int, default=20261031)
     a = ap.parse_args()
 
@@ -43,7 +45,11 @@ def main() -> None:
     tok = AutoTokenizer.from_pretrained(a.base)
     multimodal = hasattr(AutoConfig.from_pretrained(a.base), "vision_config")
     Model = AutoModelForImageTextToText if multimodal else AutoModelForCausalLM
-    model = Model.from_pretrained(a.base, dtype=torch.bfloat16, attn_implementation="sdpa")
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from train.sft.sft_lora import load_kwargs
+    model = Model.from_pretrained(a.base, dtype=torch.bfloat16, attn_implementation="sdpa",
+                                  **load_kwargs(a.device_map, a.max_gib, torch.cuda.device_count()))
     lora = LoraConfig(r=a.r, lora_alpha=a.r, lora_dropout=0.0, bias="none", task_type="CAUSAL_LM", target_modules="all-linear",
                       exclude_modules=r".*(visual|vision|lm_head).*" if multimodal else None)
     args = DPOConfig(output_dir=str(out / "ckpt"), beta=a.beta, learning_rate=a.lr, num_train_epochs=a.epochs, max_steps=5 if a.limit else -1,
