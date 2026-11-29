@@ -1,0 +1,19 @@
+# OPD follow-up (user 2026-11-29 17:15: "tận dụng hết gpu"). Dev only; test needs user OK.
+# 1) GPU1: MBR-8 dev of opd_a, in parallel with the greedy dev run on GPU0 (queue-1129-160353).
+# 2) Then opd_b = same recipe, lr 5e-5 (2.5x), from dpo_a2, on both GPUs; dev greedy + MBR-8.
+# Rule (pre-stated): keep only if dev beats dpo_a2 .6637 (greedy, A5_v3b__35ff9780) / .6855 (MBR-8, A6_mbrv3b__0aca542f) with bootstrap lower bound > 0.
+wait test -f /home/app/phunguyen/law_rag/data/models/opd_a/train_report.json
+serve /home/app/phunguyen/law_rag/data/models/opd_a --gpu 1 --share 0.85
+configs/exp/A6_mbrv3b.yaml --set generate.model=/home/app/phunguyen/law_rag/data/models/opd_a --set backend.base_url=http://localhost:8001/v1 --set backend.embed_url=http://localhost:8100/v1 --set backend.rerank_url=http://localhost:8200 --set generate.concurrency=16 --set generate.shots=2
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A6_mbrv3b"
+do tmux kill-session -t lawrag-llm-g1
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A5_v3b"
+do tmux kill-session -t lawrag-llm-g0 2>/dev/null; sleep 30
+sh opdb cd /home/app/phunguyen/law_rag && /home/app/phunguyen/train_env/bin/python src/train/distill/opd_train.py --data data/train/pref_dpoa2/cands.jsonl --student data/models/dpo_a2 --teacher data/models/q9b_dpo --out data/models/opd_b --lr 5e-5 > data/runs/logs/opd-b.log 2>&1
+wait test -f /home/app/phunguyen/law_rag/data/models/opd_b/train_report.json
+serve /home/app/phunguyen/law_rag/data/models/opd_b --gpu 0 --share 0.85
+configs/exp/A5_v3b.yaml --set generate.model=/home/app/phunguyen/law_rag/data/models/opd_b --set backend.base_url=http://localhost:8000/v1 --set backend.embed_url=http://localhost:8100/v1 --set backend.rerank_url=http://localhost:8200 --set generate.concurrency=64 --set generate.shots=2
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A5_v3b"
+configs/exp/A6_mbrv3b.yaml --set generate.model=/home/app/phunguyen/law_rag/data/models/opd_b --set backend.base_url=http://localhost:8000/v1 --set backend.embed_url=http://localhost:8100/v1 --set backend.rerank_url=http://localhost:8200 --set generate.concurrency=16 --set generate.shots=2
+wait ! tmux ls 2>/dev/null | grep -q "lawrag-run-A6_mbrv3b"
+do tmux kill-session -t lawrag-llm-g0

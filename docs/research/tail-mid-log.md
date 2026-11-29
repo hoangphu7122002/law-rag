@@ -309,3 +309,6 @@ Design: B = keep the k Điều, add "### Các khoản liên quan nhất :" with 
 - Teacher: q9b_dpo (dpo_a2 recipe on Qwen3.5-9B; dev .700, test .677; same tokenizer, vocab 248320), frozen on GPU1. Student: dpo_a2 + LoRA r32 on GPU0.
 - Data: the student's own samples (pref_dpoa2/cands.jsonl, 3 distinct per train prompt ≈ 4.3k sequences) → on-policy at step 0. Loss: reverse KL(student‖teacher), full vocabulary, every completion token. lr 2e-5, accum 16, 1 epoch.
 - Rule (stated before the run): keep only if dev greedy ROUGE-L beats dpo_a2 (.6637) with the bootstrap lower bound > 0; test only after the user approves.
+
+## 11-29 17:15 OPD follow-up queue (configs/queues/distill/opd_g1.txt)
+GPU1 runs MBR-8 dev of opd_a while GPU0 runs greedy dev. Then opd_b (same recipe, lr 5e-5) trains on both GPUs and gets dev greedy and MBR-8. Rule, stated before results: keep only if dev beats dpo_a2, greedy .6637 (A5_v3b__35ff9780) or MBR-8 .6855 (A6_mbrv3b__0aca542f), with bootstrap lower bound > 0. Test needs user OK.
